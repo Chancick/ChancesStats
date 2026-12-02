@@ -9,16 +9,28 @@ const PORT = process.env.PORT || 3000;
 // ============================================================
 // ХРАНИЛИЩЕ В ПАМЯТИ
 // ============================================================
-const pairs = new Map();        // code -> { code, hostname, token, confirmed, createdAt }
-const tokens = new Map();       // token -> { code, hostname, stats, lastSeen, firstSeen, createdAt, ip, userAgent, clientInfo, city }
-const commands = new Map();     // token -> [{ id, cmd, message, createdAt }]
+const pairs = new Map();
+const tokens = new Map();
+const commands = new Map();
 let cmdId = 1;
+
+// 🆕 ХРАНЕНИЕ СТАТИСТИКИ
+const history = {
+  hourly: {},      // "2024-01-15 14": { avgCpu, avgRam, maxCpu, maxRam, samples }
+  daily: {},       // "2024-01-15": { avgCpu, avgRam, maxCpu, maxRam, samples }
+  peaks: {         // Пиковые значения за всё время
+    cpu: { value: 0, process: '—', time: null },
+    ram: { value: 0, process: '—', time: null },
+    disk: { value: 0, process: '—', time: null },
+    network: { rx: 0, tx: 0, time: null }
+  }
+};
 
 // ============================================================
 // КОНФИГ ЗАГРУЗКИ АГЕНТА
 // ============================================================
 const GITHUB_RELEASE_URL = 'https://github.com/Chancick/ChancesStats-Agent/releases/tag/V-1.5.BETA';
-const AGENT_VERSION = '2.6.4';
+const AGENT_VERSION = '2.7.5';
 const AGENT_FILENAME = 'ChanceS-Agent-Setup.exe';
 const AGENT_SIZE_BYTES = 48234496;
 const AGENT_SHA256 = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
@@ -40,7 +52,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.static(__dirname));
 
 // ============================================================
-// ПОЛУЧЕНИЕ IP (с учётом прокси)
+// ПОЛУЧЕНИЕ IP
 // ============================================================
 function getClientIp(req) {
   return req.headers['x-forwarded-for']?.split(',')[0]?.trim()
@@ -50,21 +62,10 @@ function getClientIp(req) {
 }
 
 // ============================================================
-// ИЗВЛЕЧЕНИЕ ТОКЕНА АВТОРИЗАЦИИ
-// ============================================================
-function getAuth(req) {
-  // Express приводит все заголовки к нижнему регистру
-  return req.headers['x-pair-token'] 
-      || req.query.token 
-      || (req.body && req.body.token) 
-      || null;
-}
-
-// ============================================================
-// ОПРЕДЕЛЕНИЕ БРАУЗЕРА / ОС / ТИПА УСТРОЙСТВА (для клиента, который привязал)
+// ОПРЕДЕЛЕНИЕ БРАУЗЕРА / ОС / ТИПА УСТРОЙСТВА
 // ============================================================
 function parseClientInfo(ua) {
-  if (!ua || typeof ua !== 'string') return { browser: '—', os: '—', device: 'ПК' };
+  if (!ua) return { browser: '—', os: '—', device: 'ПК' };
 
   let browser = '—';
   if (ua.includes('YaBrowser/')) browser = 'Яндекс';
@@ -76,7 +77,7 @@ function parseClientInfo(ua) {
 
   let os = '—';
   if (ua.includes('Windows')) os = 'Windows';
-  else if (ua.includes('Mac OS') || ua.includes('Macintosh')) os = 'macOS';
+  else if (ua.includes('Mac OS')) os = 'macOS';
   else if (ua.includes('Linux') && !ua.includes('Android')) os = 'Linux';
   else if (ua.includes('Android')) os = 'Android';
   else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
@@ -89,7 +90,7 @@ function parseClientInfo(ua) {
 }
 
 // ============================================================
-// ОПРЕДЕЛЕНИЕ ГОРОДА ПО IP (кэш)
+// ОПРЕДЕЛЕНИЕ ГОРОДА ПО IP
 // ============================================================
 const cityCache = new Map();
 async function getCityByIp(ip) {
@@ -112,7 +113,72 @@ async function getCityByIp(ip) {
 }
 
 // ============================================================
-// ОЧИСТКА СТАРЫХ ДАННЫХ (каждые 10 минут)
+// 🆕 ОБНОВЛЕНИЕ СТАТИСТИКИ (вызывается при каждом срезе)
+// ============================================================
+function updateHistory(token, stats) {
+  if (!stats || !stats.processes) return;
+  
+  const now = new Date();
+  const hourKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}`;
+  const dayKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  
+  // Находим топ-процесс по CPU и RAM
+  let topCpuProc = { name: '—', cpu: 0 };
+  let topRamProc = { name: '—', ram: 0 };
+  stats.processes.forEach(p => {
+    if (p.cpu > topCpuProc.cpu) topCpuProc = { name: p.name, cpu: p.cpu };
+    if (p.ram > topRamProc.ram) topRamProc = { name: p.name, ram: p.ram };
+  });
+  
+  // Почасовая статистика
+  if (!history.hourly[hourKey]) {
+    history.hourly[hourKey] = { avgCpu: 0, avgRam: 0, maxCpu: 0, maxRam: 0, samples: 0, topCpuProc: '—', topRamProc: '—' };
+  }
+  const h = history.hourly[hourKey];
+  h.avgCpu = (h.avgCpu * h.samples + stats.cpu) / (h.samples + 1);
+  h.avgRam = (h.avgRam * h.samples + stats.ram.used) / (h.samples + 1);
+  h.maxCpu = Math.max(h.maxCpu, stats.cpu);
+  h.maxRam = Math.max(h.maxRam, stats.ram.used);
+  h.samples++;
+  if (topCpuProc.cpu > 0) h.topCpuProc = topCpuProc.name;
+  if (topRamProc.ram > 0) h.topRamProc = topRamProc.name;
+  
+  // Дневная статистика
+  if (!history.daily[dayKey]) {
+    history.daily[dayKey] = { avgCpu: 0, avgRam: 0, maxCpu: 0, maxRam: 0, samples: 0, peakCpuProc: '—', peakRamProc: '—' };
+  }
+  const d = history.daily[dayKey];
+  d.avgCpu = (d.avgCpu * d.samples + stats.cpu) / (d.samples + 1);
+  d.avgRam = (d.avgRam * d.samples + stats.ram.used) / (d.samples + 1);
+  d.maxCpu = Math.max(d.maxCpu, stats.cpu);
+  d.maxRam = Math.max(d.maxRam, stats.ram.used);
+  d.samples++;
+  if (topCpuProc.cpu > d.maxCpu * 0.9) d.peakCpuProc = topCpuProc.name;
+  if (topRamProc.ram > d.maxRam * 0.9) d.peakRamProc = topRamProc.name;
+  
+  // Глобальные пики
+  if (stats.cpu > history.peaks.cpu.value) {
+    history.peaks.cpu = { value: stats.cpu, process: topCpuProc.name, time: now.toISOString() };
+  }
+  if (stats.ram.used > history.peaks.ram.value) {
+    history.peaks.ram = { value: stats.ram.used, process: topRamProc.name, time: now.toISOString() };
+  }
+  if (stats.disk && stats.disk.used > history.peaks.disk.value) {
+    history.peaks.disk = { value: stats.disk.used, process: 'Система', time: now.toISOString() };
+  }
+  if (stats.network) {
+    if (stats.network.rxSpeed > history.peaks.network.rx) {
+      history.peaks.network.rx = stats.network.rxSpeed;
+      history.peaks.network.time = now.toISOString();
+    }
+    if (stats.network.txSpeed > history.peaks.network.tx) {
+      history.peaks.network.tx = stats.network.txSpeed;
+    }
+  }
+}
+
+// ============================================================
+// ОЧИСТКА СТАРЫХ ДАННЫХ
 // ============================================================
 setInterval(() => {
   const now = Date.now();
@@ -131,6 +197,18 @@ setInterval(() => {
       cleanedTokens++;
     }
   }
+  
+  // 🆕 Очистка старой статистики (старше 30 дней)
+  const thirtyDaysAgo = now - 30 * 24 * 60 * 60 * 1000;
+  Object.keys(history.hourly).forEach(key => {
+    const keyDate = new Date(key + ':00:00');
+    if (keyDate.getTime() < thirtyDaysAgo) delete history.hourly[key];
+  });
+  Object.keys(history.daily).forEach(key => {
+    const keyDate = new Date(key + 'T00:00:00');
+    if (keyDate.getTime() < thirtyDaysAgo) delete history.daily[key];
+  });
+  
   if (cleanedPairs > 0) log('CLEAN', '', 0, `удалено ${cleanedPairs} кодов`);
   if (cleanedTokens > 0) log('CLEAN', '', 0, `удалено ${cleanedTokens} токенов`);
 }, 10 * 60 * 1000);
@@ -142,16 +220,18 @@ function generateToken() {
   return 'tok_' + crypto.randomBytes(16).toString('hex');
 }
 
+function getAuth(req) {
+  return req.headers['x-pair-token'] || req.query.token || (req.body && req.body.token);
+}
+
 // ============================================================
 // ЭНДПОИНТЫ
 // ============================================================
 
-// Главная страница
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Health check
 app.get('/api/health', (req, res) => {
   log('GET', '/api/health', 200);
   res.json({
@@ -160,11 +240,12 @@ app.get('/api/health', (req, res) => {
     timestamp: Date.now(),
     pairs: pairs.size,
     tokens: tokens.size,
-    commands: commands.size
+    commands: commands.size,
+    historyHours: Object.keys(history.hourly).length,
+    historyDays: Object.keys(history.daily).length
   });
 });
 
-// Информация о загрузке агента
 app.get('/api/download', (req, res) => {
   log('GET', '/api/download', 200);
   res.json({
@@ -179,11 +260,60 @@ app.get('/api/download', (req, res) => {
   });
 });
 
-// 1. Агент регистрирует код привязки
+// 🆕 ЭНДПОИНТ СТАТИСТИКИ
+app.get('/api/history', (req, res) => {
+  const token = getAuth(req);
+  if (!token || !tokens.has(token)) {
+    return res.status(401).json({ status: 'error', message: 'Нет доступа' });
+  }
+  
+  const period = req.query.period || 'day'; // day, week, month, all
+  const now = new Date();
+  let filteredHourly = {};
+  let filteredDaily = {};
+  
+  if (period === 'day') {
+    const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    Object.keys(history.hourly).forEach(key => {
+      if (key.startsWith(today)) filteredHourly[key] = history.hourly[key];
+    });
+    filteredDaily = { [today]: history.daily[today] || null };
+  } else if (period === 'week') {
+    const weekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+    Object.keys(history.hourly).forEach(key => {
+      const keyDate = new Date(key + ':00:00');
+      if (keyDate >= weekAgo) filteredHourly[key] = history.hourly[key];
+    });
+    Object.keys(history.daily).forEach(key => {
+      const keyDate = new Date(key + 'T00:00:00');
+      if (keyDate >= weekAgo) filteredDaily[key] = history.daily[key];
+    });
+  } else if (period === 'month') {
+    const monthAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
+    Object.keys(history.hourly).forEach(key => {
+      const keyDate = new Date(key + ':00:00');
+      if (keyDate >= monthAgo) filteredHourly[key] = history.hourly[key];
+    });
+    Object.keys(history.daily).forEach(key => {
+      const keyDate = new Date(key + 'T00:00:00');
+      if (keyDate >= monthAgo) filteredDaily[key] = history.daily[key];
+    });
+  } else {
+    filteredHourly = history.hourly;
+    filteredDaily = history.daily;
+  }
+  
+  res.json({
+    hourly: filteredHourly,
+    daily: filteredDaily,
+    peaks: history.peaks,
+    period
+  });
+});
+
 app.post('/api/pair', (req, res) => {
   const code = String(req.body.code || '');
   if (!/^\d{6}$/.test(code)) {
-    log('POST', '/api/pair', 400, '(неверный код)');
     return res.status(400).json({ status: 'error', message: 'Код должен быть 6 цифр' });
   }
 
@@ -191,7 +321,6 @@ app.post('/api/pair', (req, res) => {
   if (p && !p.confirmed) {
     p.hostname = req.body.hostname || p.hostname;
     p.createdAt = Date.now();
-    log('POST', '/api/pair', 200, `(обновлён ${code})`);
   } else {
     pairs.set(code, {
       code,
@@ -200,47 +329,34 @@ app.post('/api/pair', (req, res) => {
       confirmed: false,
       createdAt: Date.now()
     });
-    log('POST', '/api/pair', 200, `(код ${code} от ${req.body.hostname || 'unknown'})`);
   }
 
   res.json({ status: 'ok', code });
 });
 
-// 2. Агент проверяет статус кода
 app.get('/api/pair/status', (req, res) => {
   const code = String(req.query.code || '');
   const p = pairs.get(code);
 
-  if (!p) {
-    log('GET', '/api/pair/status', 200, `(код ${code} не найден)`);
-    return res.json({ status: 'not_found' });
-  }
-  if (p.confirmed && p.token) {
-    log('GET', '/api/pair/status', 200, `(код ${code} подтверждён)`);
-    return res.json({ status: 'confirmed', token: p.token });
-  }
+  if (!p) return res.json({ status: 'not_found' });
+  if (p.confirmed && p.token) return res.json({ status: 'confirmed', token: p.token });
 
-  log('GET', '/api/pair/status', 200, `(код ${code} ожидает)`);
   res.json({ status: 'pending' });
 });
 
-// 3. HTML подтверждает код и получает токен
 app.post('/api/confirm', (req, res) => {
   const code = String(req.body.code || '').trim();
 
   if (!/^\d{6}$/.test(code)) {
-    log('POST', '/api/confirm', 400, '(неверный формат)');
     return res.status(400).json({ status: 'error', message: 'Код должен содержать ровно 6 цифр' });
   }
 
   const p = pairs.get(code);
 
   if (!p) {
-    log('POST', '/api/confirm', 400, `(код ${code} не найден)`);
-    return res.status(400).json({ status: 'error', message: 'Код не найден или истёк. Запросите новый код в агенте.' });
+    return res.status(400).json({ status: 'error', message: 'Код не найден или истёк' });
   }
   if (p.confirmed) {
-    log('POST', '/api/confirm', 400, `(код ${code} уже использован)`);
     return res.status(400).json({ status: 'error', message: 'Код уже использован' });
   }
 
@@ -263,20 +379,16 @@ app.post('/api/confirm', (req, res) => {
   });
   commands.set(token, []);
 
-  // Асинхронно определяем город
   getCityByIp(ip).then(city => {
     if (tokens.has(token)) tokens.get(token).city = city;
   });
 
-  log('POST', '/api/confirm', 200, `(код ${code} -> токен ${token.slice(0, 12)}..., IP: ${ip})`);
   res.json({ status: 'ok', token, hostname: p.hostname });
 });
 
-// 4. Агент отправляет метрики
 app.post('/api/stats', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
-    log('POST', '/api/stats', 401, '(нет токена)');
     return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
   }
 
@@ -285,7 +397,9 @@ app.post('/api/stats', (req, res) => {
   d.hostname = (req.body && req.body.hostname) || d.hostname;
   d.lastSeen = Date.now();
 
-  // Обновляем IP/UA если изменились
+  // 🆕 Обновляем статистику
+  updateHistory(token, req.body);
+
   const newIp = getClientIp(req);
   if (newIp !== d.ip) {
     d.ip = newIp;
@@ -296,16 +410,13 @@ app.post('/api/stats', (req, res) => {
     d.clientInfo = parseClientInfo(req.headers['user-agent']);
   }
 
-  log('POST', '/api/stats', 200, `(устройство ${d.hostname})`);
   res.json({ status: 'ok', received: true });
 });
 
-// 5. HTML запрашивает метрики (для конкретного устройства)
 app.get('/api/stats', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
-    log('GET', '/api/stats', 401, '(нет токена)');
     return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
   }
 
@@ -313,19 +424,15 @@ app.get('/api/stats', (req, res) => {
   d.lastSeen = Date.now();
 
   if (!d.stats) {
-    log('GET', '/api/stats', 200, `(устройство ${d.hostname}, ожидание)`);
     return res.json({ status: 'waiting', message: 'Агент ещё не прислал данные' });
   }
 
-  log('GET', '/api/stats', 200, `(устройство ${d.hostname})`);
   res.json(d.stats);
 });
 
-// 6. HTML получает список всех устройств (для отображения и выбора)
 app.get('/api/devices', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
-    log('GET', '/api/devices', 401, '(нет токена)');
     return res.status(401).json({ status: 'error', message: 'Нет доступа' });
   }
 
@@ -348,15 +455,12 @@ app.get('/api/devices', (req, res) => {
     userAgent: (d.userAgent || '—').slice(0, 120)
   }));
 
-  log('GET', '/api/devices', 200, `(${devices.length} устройств)`);
   res.json(devices);
 });
 
-// 6.1. Досье подключившегося (кто заходил на сайт и привязывал устройство)
 app.get('/api/clients', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
-    log('GET', '/api/clients', 401, '(нет токена)');
     return res.status(401).json({ status: 'error', message: 'Нет доступа' });
   }
 
@@ -380,15 +484,12 @@ app.get('/api/clients', (req, res) => {
     });
   }
 
-  log('GET', '/api/clients', 200, `(${clients.length} клиентов)`);
   res.json(clients);
 });
 
-// 7. HTML отправляет команду агенту (вызывается отдельно для каждого выбранного устройства)
 app.post('/api/command', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
-    log('POST', '/api/command', 401, '(нет токена)');
     return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
   }
 
@@ -398,7 +499,6 @@ app.post('/api/command', (req, res) => {
   const isTimer = /^timer:\d+$/.test(cmd);
 
   if (allowed.indexOf(cmd) < 0 && !isTimer) {
-    log('POST', '/api/command', 400, `(неизвестная команда ${cmd})`);
     return res.status(400).json({ status: 'error', message: 'Неизвестная команда' });
   }
 
@@ -415,12 +515,9 @@ app.post('/api/command', (req, res) => {
 
   commands.get(token).push(item);
 
-  const d = tokens.get(token);
-  log('POST', '/api/command', 200, `(устройство ${d.hostname} -> ${cmd}${message ? ' · ' + message : ''})`);
   res.json({ status: 'ok', id: item.id });
 });
 
-// 8. Агент забирает команду из очереди
 app.get('/api/commands', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   const token = getAuth(req);
@@ -441,7 +538,6 @@ app.get('/api/commands', (req, res) => {
   res.json(item);
 });
 
-// 9. Агент подтверждает выполнение команды
 app.post('/api/commands/ack', (req, res) => {
   const token = getAuth(req);
   const id = req.body && req.body.id;
@@ -454,17 +550,15 @@ app.post('/api/commands/ack', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-// 10. Отвязка устройства (поддерживает отвязку как основного, так и любого другого из списка)
 app.post('/api/unpair', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
-    log('POST', '/api/unpair', 400, '(токен не найден)');
     return res.status(400).json({ status: 'error', message: 'Токен не найден' });
   }
 
   const d = tokens.get(token);
   if (d.code) {
-    pairs.delete(d.code); // Удаляем временный код, он больше не нужен
+    pairs.delete(d.code);
   }
 
   tokens.delete(token);
@@ -521,5 +615,5 @@ const server = app.listen(PORT, () => {
   console.log('[INFO] Панель: http://localhost:' + PORT + '/');
   console.log('[INFO] Загрузка агента: ' + GITHUB_RELEASE_URL);
   console.log('[INFO] Команды: shutdown, restart, sleep, lock, ping, custom, notify, wake, dnd_on, dnd_off, timer:<сек>');
-  console.log('[INFO] Эндпоинты: /api/health, /api/download, /api/pair, /api/confirm, /api/stats, /api/devices, /api/clients, /api/command, /api/commands, /api/unpair');
+  console.log('[INFO] Эндпоинты: /api/health, /api/download, /api/pair, /api/confirm, /api/stats, /api/devices, /api/clients, /api/command, /api/commands, /api/unpair, /api/history');
 });
