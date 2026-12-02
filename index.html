@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
 <title>ChanceS — панель мониторинга</title>
 <style>
@@ -13,6 +13,7 @@
   --acc:#e4e4e7; --up:#e4e4e7; --down:#a1a1aa; --warn:#fbbf24; --info:#94a3b8;
   --m-cpu:#e4e4e7; --m-ram:#a1a1aa; --m-disk:#71717a; --m-rx:#94a3b8; --m-tx:#52525b;
   --rad:14px; --pad:20px; --gap:16px; --grain:.035; --side-w:250px;
+  --bottom-nav:64px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -31,6 +32,39 @@ button{cursor:pointer}
 #grain{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:var(--grain);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 .app{display:flex;height:100vh;height:100dvh}
+
+/* Мобильный режим */
+body.mobile{--side-w:0px;--pad:12px;--gap:12px}
+body.mobile .side{display:none}
+body.mobile .main{padding:12px 12px calc(var(--bottom-nav) + 12px)}
+body.mobile .head{flex-direction:column;align-items:stretch;gap:12px;margin-bottom:16px}
+body.mobile .head h1{font-size:18px}
+body.mobile .hctl{width:100%;justify-content:space-between;flex-wrap:wrap}
+body.mobile .grid{grid-template-columns:1fr}
+body.mobile .kpis{grid-template-columns:repeat(2,1fr)}
+body.mobile .kpi:nth-child(2){border-right:none}
+body.mobile .kpi:nth-child(1),body.mobile .kpi:nth-child(2){border-bottom:1px solid var(--line)}
+body.mobile .kpi .k-v{font-size:20px}
+body.mobile .fab{right:12px;bottom:calc(var(--bottom-nav) + 12px)}
+body.mobile .cwrap{height:160px}
+body.mobile .cmdgrid{grid-template-columns:1fr 1fr}
+body.mobile .cmdcard{padding:14px}
+body.mobile .sched-time input{width:60px;padding:10px;font-size:18px}
+body.mobile .sched-actions{grid-template-columns:repeat(2,1fr)}
+body.mobile .drawer{width:100%;max-width:100%;border-radius:20px 20px 0 0;transform:translateY(100%)}
+body.mobile .drawer.on{transform:translateY(0)}
+body.mobile .tp-sec{padding:12px}
+body.mobile .chart-sec{padding:12px}
+body.mobile .right-sec{padding:12px}
+body.mobile .dl-hero{padding:20px;flex-direction:column;align-items:flex-start}
+body.mobile .dl-hero .di{margin-bottom:12px}
+body.mobile .step{padding:12px}
+body.mobile .acard{padding:14px}
+body.mobile .acard .big{font-size:22px}
+body.mobile .acard canvas{height:120px}
+body.mobile .bottom-nav{display:flex}
+body.mobile .mode-toggle-desk{display:none}
+body.mobile .mtop{display:flex}
 
 .side{width:var(--side-w);flex-shrink:0;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;
   padding:18px 14px 14px;overflow-y:auto;transition:width .25s,transform .28s}
@@ -70,13 +104,17 @@ body.compact .nbadge{position:absolute;top:5px;right:6px;margin:0;padding:0;widt
 .side-sp{flex:1;min-height:16px}
 .side-clock{border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:12px;background:linear-gradient(160deg,#151515,#101010);position:relative;overflow:hidden}
 .side-clock::after{content:'';position:absolute;right:-30px;top:-30px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(228,228,231,.08),transparent 70%);pointer-events:none}
+.sc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
 .sc-time{font:600 30px/1 'Inter',sans-serif;letter-spacing:-1.4px;display:flex;align-items:baseline;gap:2px}
 .sc-sec{font-size:15px;color:var(--mute);font-weight:500;letter-spacing:-.4px}
-.sc-date{font-size:11.5px;color:var(--ink2);margin-top:7px;text-transform:capitalize}
+.sc-date{font-size:11.5px;color:var(--ink2);text-transform:capitalize}
 .sc-meta{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--dim);margin-top:5px}
 .sc-meta i{width:5px;height:5px;border-radius:50%;background:var(--dim);display:inline-block}
 .sc-meta i.on{background:var(--acc);animation:beat 2s infinite}
 @keyframes beat{0%,100%{opacity:1}50%{opacity:.3}}
+.mode-toggle-desk{width:32px;height:32px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink2);transition:.14s;flex-shrink:0}
+.mode-toggle-desk:hover{background:var(--raise);color:var(--ink)}
 .upd{border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:12px;background:#121212}
 .upd .tag{font-size:9px;letter-spacing:1px;color:var(--dim);font-weight:600}
 .upd b{display:block;font-size:12.5px;margin:5px 0 3px;font-weight:600}
@@ -94,13 +132,16 @@ body.compact .nbadge{position:absolute;top:5px;right:6px;margin:0;padding:0;widt
 .u-meta b{display:block;font-size:12px;font-weight:600}
 .u-meta span{display:block;font-size:10.5px;color:var(--dim)}
 
-.mtop{display:none;position:fixed;top:0;left:0;right:0;height:56px;z-index:55;background:rgba(10,10,10,.92);backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);align-items:center;gap:12px;padding:0 14px}
-.mtop .burger{width:34px;height:34px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.mtop{display:none;position:fixed;top:0;left:0;right:0;height:56px;z-index:55;background:rgba(10,10,10,.95);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);align-items:center;gap:10px;padding:0 12px}
+.mtop .burger{width:36px;height:36px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .mtop .burger svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.8}
-.mtop .mb{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
-.mtop .mb i{width:17px;height:17px;display:block}
-.mtop .mc{margin-left:auto;font:600 15px/1 'Inter',sans-serif;letter-spacing:-.5px}
+.mtop .mb{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;flex:1;min-width:0}
+.mtop .mb i{width:17px;height:17px;display:block;flex-shrink:0}
+.mtop .mc{font:600 14px/1 'Inter',sans-serif;letter-spacing:-.3px;color:var(--ink2);flex-shrink:0}
+.mtop .mode-toggle-mob{width:36px;height:36px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink2);transition:.14s;flex-shrink:0}
+.mtop .mode-toggle-mob:hover{background:var(--raise);color:var(--ink)}
 .mscrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:56;opacity:0;pointer-events:none;transition:.24s}
 .mscrim.on{opacity:1;pointer-events:auto}
 
@@ -113,7 +154,7 @@ body.compact .nbadge{position:absolute;top:5px;right:6px;margin:0;padding:0;widt
 .live i.on{background:var(--acc);animation:beat 2s infinite}
 .hctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ctl{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);
-  font-size:12px;color:var(--ink2);transition:.14s;white-space:nowrap}
+  font-size:12px;color:var(--ink2);transition:.14s;white-space:nowrap;min-height:44px}
 .ctl:hover{border-color:var(--line2);color:var(--ink);background:var(--raise)}
 .ctl svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7}
 .ctl.icon{padding:7px 9px}
@@ -173,7 +214,7 @@ body.compact .nbadge{position:absolute;top:5px;right:6px;margin:0;padding:0;widt
 .tp-title svg{width:15px;height:15px;stroke:var(--ink2);fill:none;stroke-width:1.7}
 .tp-sub{font-size:11.5px;color:var(--mute);margin-top:3px}
 .tp-list{display:flex;flex-direction:column;gap:2px}
-.tp-row{display:flex;align-items:center;gap:12px;padding:10px 11px;border-radius:11px;cursor:pointer;transition:.16s;border:1px solid transparent}
+.tp-row{display:flex;align-items:center;gap:12px;padding:10px 11px;border-radius:11px;cursor:pointer;transition:.16s;border:1px solid transparent;min-height:44px}
 .tp-row:hover{background:#181818;border-color:var(--line)}
 .tp-rank{font:600 11px/1 'Inter',sans-serif;color:var(--dim);width:18px;flex-shrink:0}
 .tp-row:nth-child(1) .tp-rank{color:var(--ink)}
@@ -203,7 +244,7 @@ body.compact .nbadge{position:absolute;top:5px;right:6px;margin:0;padding:0;widt
 .g-center .l{font-size:11px;color:var(--mute)}
 .g-center .v{font-size:17px;font-weight:600;letter-spacing:-.4px;margin-top:2px}
 .g-center .s{font-size:10px;color:var(--dim);margin-top:2px}
-.wide{width:100%;justify-content:center;margin-top:12px}
+.wide{width:100%;justify-content:center;margin-top:12px;min-height:44px}
 .ac-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
 .ac-l{font-size:11.5px;color:var(--mute)}
 .ac-v{font-size:23px;font-weight:600;letter-spacing:-.7px;margin-top:4px}
@@ -226,17 +267,17 @@ body.compact .nbadge{position:absolute;top:5px;right:6px;margin:0;padding:0;widt
 .fab.spin svg{animation:sp .7s linear}
 .tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .search{position:relative;flex:1;min-width:180px;max-width:320px}
-.search input{width:100%;padding:8px 34px 8px 32px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;outline:none;transition:.14s}
+.search input{width:100%;padding:8px 34px 8px 32px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;outline:none;transition:.14s;min-height:44px}
 .search input:focus{border-color:var(--line2);background:var(--raise)}
 .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--mute);fill:none;stroke-width:1.8}
 .search kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:600 10px/1 'Inter',sans-serif;color:var(--dim);
   border:1px solid var(--line2);border-radius:5px;padding:3px 5px;background:#141414}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{padding:7px 12px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:11.5px;color:var(--ink2);transition:.14s}
+.chip{padding:7px 12px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:11.5px;color:var(--ink2);transition:.14s;min-height:36px}
 .chip:hover{border-color:var(--line2);color:var(--ink)}
 .chip.on{background:var(--raise);border-color:#3f3f46;color:var(--ink);font-weight:500}
 .views{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.view{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:#161616;border:1px solid var(--line);font-size:11px;color:var(--ink2)}
+.view{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:#161616;border:1px solid var(--line);font-size:11px;color:var(--ink2);min-height:36px}
 .view b{cursor:pointer;font-weight:500}
 .view b:hover{color:var(--ink)}
 .view button{background:none;border:none;color:var(--dim);font-size:11px;padding:0 1px}
@@ -263,7 +304,7 @@ tbody tr:last-child td{border-bottom:none}
 .grip{color:#3f3f46;font-size:12px;cursor:grab}
 .mini{height:4px;background:#262626;border-radius:2px;overflow:hidden;width:64px;margin-top:5px}
 .mini i{display:block;height:100%;background:var(--ink2);border-radius:2px}
-.cb{appearance:none;-webkit-appearance:none;width:15px;height:15px;border-radius:4px;border:1px solid #3f3f46;background:#1a1a1a;cursor:pointer;position:relative;vertical-align:middle;transition:.14s}
+.cb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:4px;border:1px solid #3f3f46;background:#1a1a1a;cursor:pointer;position:relative;vertical-align:middle;transition:.14s}
 .cb:checked{background:var(--acc);border-color:var(--acc)}
 .cb:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#0a0a0a}
 .st{display:inline-block;padding:3px 9px;border-radius:6px;font-size:10.5px;font-weight:500}
@@ -283,7 +324,7 @@ tbody tr:last-child td{border-bottom:none}
 .ev-b b{font-size:12.5px;font-weight:600;display:block}
 .ev-b p{font-size:11.5px;color:var(--mute);margin-top:2px;word-break:break-word}
 .ev-t{font-size:11px;color:var(--dim);white-space:nowrap}
-.ev button{background:none;border:none;color:var(--dim);font-size:11px;padding:4px 7px;border-radius:6px}
+.ev button{background:none;border:none;color:var(--dim);font-size:11px;padding:4px 7px;border-radius:6px;min-height:36px;min-width:36px}
 .ev button:hover{background:#232323;color:var(--ink)}
 .agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--gap)}
 .acard{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:var(--pad)}
@@ -313,12 +354,11 @@ tbody tr:last-child td{border-bottom:none}
 .cmdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--gap)}
 .cmdcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:18px;text-align:center;transition:.18s}
 .cmdcard:hover{border-color:var(--line2)}
-.cmdcard em{font-size:24px;font-style:normal;display:block;margin-bottom:8px}
+.cmdcard .icon-box{width:48px;height:48px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.cmdcard .icon-box svg{width:24px;height:24px;stroke:var(--ink2);fill:none;stroke-width:1.8}
 .cmdcard h3{font-size:13px;font-weight:600;margin-bottom:4px}
 .cmdcard p{font-size:11px;color:var(--mute);margin-bottom:13px;line-height:1.5}
 .timer-val{font:600 19px/1 'Inter',sans-serif;color:var(--acc);margin:8px 0 12px;letter-spacing:-.5px}
-
-/* ---------- страница Скачать ---------- */
 .dl-hero{border:1px solid var(--line);border-radius:var(--rad);padding:32px;background:
   radial-gradient(120% 90% at 20% -20%,rgba(228,228,231,.05),transparent 60%),#121212;margin-bottom:var(--gap);
   display:flex;gap:26px;align-items:center;flex-wrap:wrap}
@@ -333,19 +373,12 @@ tbody tr:last-child td{border-bottom:none}
 .dl-info .it{display:flex;flex-direction:column;gap:4px}
 .dl-info .it .l{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);font-weight:600}
 .dl-info .it .v{font-size:13px;color:var(--ink2);font-family:'SFMono-Regular',Consolas,monospace;word-break:break-all}
-.dl-progress{margin-top:18px;display:none}
-.dl-progress.on{display:block}
-.dl-progress .bar{height:6px;background:#1c1c1c;border-radius:3px;overflow:hidden;margin-top:8px}
-.dl-progress .bar i{display:block;height:100%;background:var(--acc);width:0%;transition:width .3s}
-.dl-progress .st{font-size:11px;color:var(--mute);margin-top:6px;display:flex;justify-content:space-between}
-
 .steps{display:grid;gap:10px;margin-bottom:var(--gap)}
 .step{display:flex;gap:13px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
 .step .n{width:24px;height:24px;border-radius:50%;background:#1c1c1c;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
 .step .c{flex:1;min-width:0}
 .step b{font-size:12.5px;font-weight:600;display:block;margin-bottom:4px}
 .step p{font-size:11.5px;color:var(--mute);line-height:1.55}
-
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:.24s}
 .scrim.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:404px;max-width:94vw;background:#111;border-left:1px solid var(--line);z-index:70;
@@ -353,12 +386,12 @@ tbody tr:last-child td{border-bottom:none}
 .drawer.on{transform:none}
 .dr-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);flex-shrink:0}
 .dr-h b{font-size:14px;font-weight:600}
-.dr-h button{background:none;border:none;color:var(--mute);font-size:17px;padding:2px 6px;border-radius:6px}
+.dr-h button{background:none;border:none;color:var(--mute);font-size:17px;padding:2px 6px;border-radius:6px;min-height:44px;min-width:44px}
 .dr-h button:hover{background:#1c1c1c;color:var(--ink)}
 .dr-b{flex:1;overflow-y:auto;padding:20px}
 .dr-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:9px;flex-shrink:0;flex-wrap:wrap}
 .btn{padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:12.5px;font-weight:500;transition:.14s;
-  display:inline-flex;align-items:center;gap:7px;justify-content:center}
+  display:inline-flex;align-items:center;gap:7px;justify-content:center;min-height:44px}
 .btn:hover{background:var(--raise);border-color:var(--line2)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.pri{background:var(--acc);color:#0a0a0a;border-color:var(--acc);font-weight:600}
@@ -367,12 +400,12 @@ tbody tr:last-child td{border-bottom:none}
 .btn.light:hover{background:#d4d4d8}
 .btn.dgr{background:rgba(161,161,170,.1);border-color:rgba(161,161,170,.3);color:var(--ink2)}
 .btn.dgr:hover{background:rgba(161,161,170,.18)}
-.btn.sm{padding:6px 11px;font-size:11.5px}
+.btn.sm{padding:6px 11px;font-size:11.5px;min-height:36px}
 .btn.full{width:100%}
 .field{margin-bottom:16px}
 .field label{display:block;font-size:11.5px;color:var(--mute);margin-bottom:7px;font-weight:500}
 .field input[type=text],.field input[type=url],.field input[type=number],.field select,.field textarea{width:100%;padding:9px 12px;border-radius:9px;
-  background:var(--panel2);border:1px solid var(--line);font-size:12.5px;outline:none;transition:.14s}
+  background:var(--panel2);border:1px solid var(--line);font-size:12.5px;outline:none;transition:.14s;min-height:44px}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--line2);background:var(--raise)}
 .field textarea{resize:vertical;min-height:74px;line-height:1.5}
 .field .hint{font-size:10.5px;color:var(--dim);margin-top:6px;line-height:1.5}
@@ -388,10 +421,10 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-rad
 .sw-row:last-child{border:none}
 .sw-row .l{font-size:12.5px}
 .sw-row .s{font-size:10.5px;color:var(--dim);margin-top:2px}
-.tgl{width:40px;height:23px;border-radius:12px;background:#2e2e2e;position:relative;cursor:pointer;flex-shrink:0;transition:.22s;border:none}
+.tgl{width:44px;height:26px;border-radius:13px;background:#2e2e2e;position:relative;cursor:pointer;flex-shrink:0;transition:.22s;border:none}
 .tgl.on{background:var(--acc)}
-.tgl::after{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.22s}
-.tgl.on::after{transform:translateX(17px)}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.22s}
+.tgl.on::after{transform:translateX(18px)}
 .sec-t{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);font-weight:600;margin:20px 0 12px}
 .sec-t:first-child{margin-top:0}
 .dm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
@@ -408,7 +441,7 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-rad
 .pair-msg.ok{color:var(--acc)}
 .menu{position:fixed;background:#1a1a1a;border:1px solid var(--line2);border-radius:11px;padding:6px;z-index:80;box-shadow:0 14px 40px rgba(0,0,0,.7);min-width:200px;display:none}
 .menu.on{display:block;animation:fade .14s ease}
-.menu button{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;padding:8px 10px;border-radius:7px;font-size:12.5px;text-align:left;color:var(--ink2);transition:.12s}
+.menu button{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;padding:8px 10px;border-radius:7px;font-size:12.5px;text-align:left;color:var(--ink2);transition:.12s;min-height:44px}
 .menu button:hover{background:#262626;color:var(--ink)}
 .menu button.dgr:hover{background:rgba(161,161,170,.14);color:var(--down)}
 .menu hr{border:none;border-top:1px solid var(--line);margin:5px 0}
@@ -422,10 +455,47 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-rad
 .toast .tc span{font-size:11.5px;color:var(--mute);word-break:break-word}
 .toast .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);flex-shrink:0}
 .toast.err .dot{background:var(--down)}.toast.warn .dot{background:var(--warn)}.toast.info .dot{background:var(--info)}
-.toast button{background:none;border:1px solid var(--line2);color:var(--ink);font-size:11.5px;font-weight:500;padding:5px 11px;border-radius:7px;flex-shrink:0}
+.toast button{background:none;border:1px solid var(--line2);color:var(--ink);font-size:11.5px;font-weight:500;padding:5px 11px;border-radius:7px;flex-shrink:0;min-height:36px}
 .toast button:hover{background:#2a2a2a}
 .toast .x{border:none;color:var(--dim);padding:2px 5px}
 @keyframes tin{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+
+/* Планировщик */
+.scheduler{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:var(--pad);margin-bottom:var(--gap)}
+.scheduler h3{font-size:14px;font-weight:600;margin-bottom:14px}
+.sched-mode{display:flex;gap:8px;margin-bottom:16px}
+.sched-mode button{flex:1;padding:10px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink2);transition:.14s;min-height:44px}
+.sched-mode button.on{background:var(--acc);color:#0a0a0a;border-color:var(--acc)}
+.sched-time{display:flex;gap:8px;justify-content:center;margin-bottom:16px;align-items:flex-end}
+.sched-time input{width:70px;padding:12px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);text-align:center;font:600 22px/1 'Courier New',monospace;color:var(--ink);min-height:44px}
+.sched-time input:focus{border-color:var(--acc)}
+.sched-time span{font-size:22px;color:var(--mute);font-weight:600;padding-bottom:12px}
+.sched-time .lbl{font-size:10px;color:var(--dim);text-align:center;margin-top:4px}
+.sched-time .col{display:flex;flex-direction:column;align-items:center}
+.sched-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.sched-actions button{padding:10px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:11px;color:var(--ink2);text-align:center;transition:.14s;min-height:44px}
+.sched-actions button.on{background:var(--acc);color:#0a0a0a;border-color:var(--acc)}
+.sched-actions button:disabled{opacity:.4;pointer-events:none}
+.sched-submit{width:100%;padding:12px;border-radius:10px;background:var(--acc);color:#0a0a0a;font-size:13px;font-weight:700;min-height:44px}
+
+/* Будильники список */
+.alarm-list{margin-top:16px}
+.alarm-item{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.alarm-item.off{opacity:.45}
+.alarm-item .at{font:600 18px/1 'Courier New',monospace;color:var(--acc);min-width:70px}
+.alarm-item .ai{flex:1;min-width:120px}
+.alarm-item .ai b{font-size:12.5px;font-weight:600;display:block}
+.alarm-item .ai span{font-size:10.5px;color:var(--mute)}
+.alarm-item .ac{display:flex;gap:6px}
+.alarm-item .ac button{min-height:36px;min-width:36px;padding:6px 10px;border-radius:7px;font-size:11px;font-weight:600}
+
+/* Нижняя навигация для мобильных */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bottom-nav);background:var(--panel);border-top:1px solid var(--line);
+  z-index:50;justify-content:space-around;align-items:center;padding:0 8px}
+.bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:8px;background:none;border:none;
+  color:var(--mute);font-size:10px;font-weight:600;transition:.14s;min-height:48px}
+.bottom-nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.bottom-nav button.on{color:var(--acc);background:rgba(228,228,231,.08)}
 
 @media(max-width:1240px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(2){border-right:none}.kpi:nth-child(1),.kpi:nth-child(2){border-bottom:1px solid var(--line)}}
 @media(max-width:860px){
@@ -460,6 +530,9 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-rad
   .tp-rank{display:none}
   .cd{width:38px;height:48px;font-size:20px}
   .link-card{padding:26px 18px}
+  .sched-actions{grid-template-columns:repeat(2,1fr)}
+  .sched-time input{width:60px;padding:10px;font-size:18px}
+  .cmdgrid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -471,6 +544,7 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-rad
   <button class="burger" id="burger" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <span class="mb"><i><svg viewBox="0 0 20 20" fill="none"><path d="M10 1.5 18.5 17H1.5L10 1.5Z" fill="#f4f4f5"/><path d="M10 7.5 14.5 15.5h-9L10 7.5Z" fill="#0a0a0a"/></svg></i>ChanceS</span>
   <span class="mc" id="mClock">--:--</span>
+  <button class="mode-toggle-mob" id="modeToggleMob" title="Переключить режим">M</button>
 </div>
 <div class="mscrim" id="mscrim"></div>
 
@@ -497,7 +571,10 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-rad
     </nav>
     <div class="side-sp"></div>
     <div class="side-clock">
-      <div class="sc-time"><span id="scHM">--:--</span><span class="sc-sec" id="scS">:--</span></div>
+      <div class="sc-row">
+        <div class="sc-time"><span id="scHM">--:--</span><span class="sc-sec" id="scS">:--</span></div>
+        <button class="mode-toggle-desk" id="modeToggleDesk" title="Переключить режим">M</button>
+      </div>
       <div class="sc-date" id="scDate">—</div>
       <div class="sc-meta"><i id="scDot"></i><span id="scState">агент не привязан</span></div>
     </div>
@@ -639,16 +716,49 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-rad
     <section class="page" id="p-control">
       <div id="ctlLink"></div>
       <div class="cmdgrid" id="cmdGrid">
-        <div class="cmdcard"><em>🔔</em><h3>Тест связи</h3><p>Агент покажет уведомление на ПК</p><button class="btn full" data-cmd="ping">Отправить ping</button></div>
-        <div class="cmdcard"><em>🔒</em><h3>Блокировка</h3><p>Заблокировать экран компьютера</p><button class="btn full" data-cmd="lock">Заблокировать</button></div>
-        <div class="cmdcard"><em>🌙</em><h3>Спящий режим</h3><p>Перевести машину в сон</p><button class="btn full" data-cmd="sleep">Усыпить</button></div>
-        <div class="cmdcard"><em>🔄</em><h3>Перезагрузка</h3><p>Мягкий рестарт через 5 секунд</p><button class="btn dgr full" data-cmd="restart">Перезагрузить</button></div>
-        <div class="cmdcard"><em>⏻</em><h3>Выключение</h3><p>Завершение работы через 5 секунд</p><button class="btn dgr full" data-cmd="shutdown">Выключить</button></div>
-        <div class="cmdcard"><em>⏰</em><h3>Таймер</h3><div class="timer-val" id="timerVal">00:00:00</div><button class="btn pri full" id="timerBtn">Настроить</button></div>
-        <div class="cmdcard" style="grid-column:span 2;min-width:280px"><em>💬</em><h3>Своё сообщение</h3><p>Текст уйдёт агенту как уведомление</p>
-          <div class="field" style="margin-bottom:10px;text-align:left"><textarea id="cmdMsg" placeholder="Например: не забудь сохранить проект"></textarea></div>
-          <button class="btn pri full" id="cmdMsgBtn">Отправить сообщение</button></div>
+        <div class="cmdcard"><div class="icon-box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div><h3>Выключить</h3><p>Завершение работы через 5 секунд</p><button class="btn dgr full" data-cmd="shutdown">Выключить</button></div>
+        <div class="cmdcard"><div class="icon-box"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></div><h3>Перезагрузка</h3><p>Мягкий рестарт через 5 секунд</p><button class="btn dgr full" data-cmd="restart">Перезагрузить</button></div>
+        <div class="cmdcard"><div class="icon-box"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Блокировка</h3><p>Заблокировать экран</p><button class="btn full" data-cmd="lock">Заблокировать</button></div>
+        <div class="cmdcard"><div class="icon-box"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div><h3>Спящий режим</h3><p>Перевести машину в сон</p><button class="btn full" data-cmd="sleep">Усыпить</button></div>
+        <div class="cmdcard"><div class="icon-box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div><h3>Выйти из сна</h3><p>Разбудить компьютер</p><button class="btn full" data-cmd="wake">Разбудить</button></div>
+        <div class="cmdcard"><div class="icon-box"><svg viewBox="0 0 24 24"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/></svg></div><h3>Включить DND</h3><p>Режим "Не беспокоить"</p><button class="btn full" data-cmd="dnd_on">Включить DND</button></div>
+        <div class="cmdcard"><div class="icon-box"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h3>Выключить DND</h3><p>Обычный режим</p><button class="btn full" data-cmd="dnd_off">Выключить DND</button></div>
+        <div class="cmdcard"><div class="icon-box"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h3>Тест связи</h3><p>Агент покажет уведомление</p><button class="btn full" data-cmd="ping">Пинг</button></div>
+        <div class="cmdcard" style="grid-column:span 2;min-width:280px"><div class="icon-box"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>Кастомное уведомление</h3><p>Текст уйдёт агенту как уведомление</p>
+          <div class="field" style="margin-bottom:10px;text-align:left"><textarea id="cmdMsg" placeholder="Введите текст уведомления..."></textarea></div>
+          <button class="btn pri full" id="cmdMsgBtn">Отправить уведомление</button></div>
       </div>
+
+      <div class="scheduler">
+        <h3>Планировщик</h3>
+        <div class="sched-mode">
+          <button class="on" data-mode="timer">Таймер</button>
+          <button data-mode="alarm">Будильник</button>
+        </div>
+        <div class="sched-time" id="schedTime"></div>
+        <div class="field" style="margin-bottom:12px">
+          <label>Текст напоминания (необязательно)</label>
+          <input type="text" id="sMsg" placeholder="Например: пора делать перерыв">
+        </div>
+        <div class="sched-actions" id="schedActions">
+          <button data-a="shutdown">Выключить</button>
+          <button data-a="restart">Перезагрузить</button>
+          <button data-a="lock">Заблокировать</button>
+          <button data-a="sleep">Сон</button>
+          <button data-a="dnd_on">Вкл DND</button>
+          <button data-a="dnd_off">Выкл DND</button>
+          <button data-a="ping" class="on">Пинг</button>
+          <button data-a="notify">Уведомление</button>
+          <button data-a="wake">Разбудить</button>
+        </div>
+        <button class="sched-submit" id="schedSubmit">Запустить</button>
+      </div>
+
+      <div class="scheduler" style="margin-top:var(--gap)">
+        <h3>Активные будильники</h3>
+        <div class="alarm-list" id="alarmList"></div>
+      </div>
+
       <div class="acard" style="margin-top:var(--gap)"><h3>Как это работает</h3><div class="s">очередь команд на сервере</div>
         <div class="note">Панель делает <b>POST /api/command</b> с заголовком <b>X-Pair-Token</b>. Сервер кладёт команду в очередь устройства,
           агент забирает её через <b>GET /api/commands</b> каждые 3 секунды, исполняет и подтверждает через <b>POST /api/commands/ack</b>.
@@ -696,10 +806,6 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-rad
             <button class="btn" id="dlOpen">Открыть в браузере</button>
             <button class="btn" id="dlCopy">Копировать ссылку</button>
           </div>
-          <div class="dl-progress" id="dlProgress">
-            <div class="st"><span id="dlProgTxt">Подготовка…</span><span id="dlProgPct">0%</span></div>
-            <div class="bar"><i id="dlProgBar"></i></div>
-          </div>
           <div class="dl-info">
             <div class="it"><span class="l">Имя файла</span><span class="v" id="dlFilename">—</span></div>
             <div class="it"><span class="l">Платформы</span><span class="v">Windows · macOS · Linux</span></div>
@@ -716,6 +822,13 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-rad
     </section>
   </main>
 </div>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button class="on" data-p="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Обзор</span></button>
+  <button data-p="control"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="3"/><path d="M7 12h3M8.5 10.5v3M16 11.5h.01M18.5 14h.01"/></svg><span>Управление</span></button>
+  <button data-p="processes"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg><span>Процессы</span></button>
+  <button data-p="download"><svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg><span>Скачать</span></button>
+</nav>
 
 <button class="fab" id="fab" title="Обновить сейчас"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
 
@@ -780,23 +893,6 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-rad
   <div class="dr-f"><button class="btn full" data-close>Отмена</button><button class="btn dgr full" id="askGo">Подтвердить</button></div>
 </aside>
 
-<aside class="drawer" id="timerDrawer">
-  <div class="dr-h"><b>Таймер выключения</b><button data-close aria-label="Закрыть">✕</button></div>
-  <div class="dr-b">
-    <div class="note" style="margin-bottom:18px">Агент получит команду <b>timer:&lt;секунды&gt;</b> и выключит ПК по истечении времени.</div>
-    <div class="dm" style="grid-template-columns:1fr 1fr 1fr">
-      <div class="b"><div class="l">Часы</div><input type="number" id="tH" min="0" max="23" value="0" style="width:100%;background:none;border:none;font-size:22px;font-weight:600;outline:none"></div>
-      <div class="b"><div class="l">Минуты</div><input type="number" id="tM" min="0" max="59" value="30" style="width:100%;background:none;border:none;font-size:22px;font-weight:600;outline:none"></div>
-      <div class="b"><div class="l">Секунды</div><input type="number" id="tS" min="0" max="59" value="0" style="width:100%;background:none;border:none;font-size:22px;font-weight:600;outline:none"></div>
-    </div>
-    <div class="chips" id="tPresets">
-      <button class="chip" data-min="15">15 мин</button><button class="chip" data-min="30">30 мин</button>
-      <button class="chip" data-min="60">1 час</button><button class="chip" data-min="120">2 часа</button>
-    </div>
-  </div>
-  <div class="dr-f"><button class="btn full" data-close>Отмена</button><button class="btn pri full" id="timerGo">Отправить таймер</button></div>
-</aside>
-
 <div class="menu" id="menu"></div>
 <div id="toasts"></div>
 
@@ -810,13 +906,15 @@ var S={
   url:'',token:null,host:null,stats:null,prev:null,
   hist:{t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]},
   devices:[],events:[],views:[],pinned:[],hidden:[],
+  alarms:[],
   online:false,lastOk:0,lastErr:null,polling:true,busy:false,
   page:'overview',mainMetric:'cpu',tpMetric:'cpu',
   query:'',filter:'all',sortK:'cpu',sortD:-1,
   evQuery:'',evFilter:'all',sel:[],hover:-1,dragKey:null,
   chartType:'area',grid:true,axis:true,seconds:true,sound:false,
   timerEnd:0,errStreak:0,devBusy:false,
-  dlInfo:null
+  dlInfo:null,schedMode:'timer',schedAction:'ping',
+  lastAlarmCheck:''
 };
 var METRICS={
   cpu:{label:'ЦП',unit:'%',color:'#e4e4e7',fixed:100,dec:1,get:function(s){return num(s.cpu);}},
@@ -836,6 +934,7 @@ var TITLES={
   events:['Журнал','Реальные события этой сессии'],
   download:['Скачать агент','Загрузка клиента с GitHub Release']
 };
+var CMD_RU={ping:'Тест связи',lock:'Блокировка экрана',sleep:'Спящий режим',restart:'Перезагрузка',shutdown:'Выключение',wake:'Выход из сна',dnd_on:'Включить DND',dnd_off:'Выключить DND',notify:'Уведомление'};
 
 function $(i){return document.getElementById(i);}
 function num(v){var n=Number(v);return isFinite(n)?n:0;}
@@ -859,11 +958,11 @@ function beep(kind){if(!S.sound)return;safe(function(){if(!actx){var AC=window.A
 function toast(kind,title,msg,undo){var box=$('toasts');if(!box)return;var el=document.createElement('div');el.className='toast '+(kind||'');var dot=document.createElement('span');dot.className='dot';var c=document.createElement('div');c.className='tc';var b=document.createElement('b');b.textContent=title;var s=document.createElement('span');s.textContent=msg||'';c.appendChild(b);c.appendChild(s);el.appendChild(dot);el.appendChild(c);var gone=false;function kill(){if(gone)return;gone=true;el.classList.add('out');setTimeout(function(){el.remove();},280);}if(undo){var u=document.createElement('button');u.textContent='Отменить';u.onclick=function(){safe(undo);kill();};el.appendChild(u);}var x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Закрыть');x.onclick=kill;el.appendChild(x);box.appendChild(el);setTimeout(kill,undo?8000:4200);}
 
 function logEv(type,title,text){S.events.unshift({id:Date.now()+Math.random(),type:type,title:title,text:text||'',ts:Date.now(),read:false});if(S.events.length>200)S.events.length=200;lset('cs_events',JSON.stringify(S.events.slice(0,120)));badges();if(S.page==='events')renderEvents();}
-function evIcon(t){return t==='link'?'🔗':t==='cmd'?'⌘':t==='dl'?'⬇':t==='err'?'⚠':'ℹ';}
+function evIcon(t){return t==='link'?'L':t==='cmd'?'C':t==='dl'?'D':t==='err'?'!':'i';}
 function badges(){var n=S.events.filter(function(e){return !e.read;}).length;var b=$('evBadge');b.textContent=n>99?'99+':n;b.classList.toggle('hide',n===0);var d=$('devBadge');d.textContent=S.devices.length;d.classList.toggle('hide',!S.devices.length);}
 
 function openDrawer(id){$('scrim').classList.add('on');$(id).classList.add('on');}
-function closeAll(){$('scrim').classList.remove('on');['pairDrawer','custDrawer','detDrawer','askDrawer','timerDrawer'].forEach(function(i){$(i).classList.remove('on');});$('menu').classList.remove('on');}
+function closeAll(){$('scrim').classList.remove('on');['pairDrawer','custDrawer','detDrawer','askDrawer'].forEach(function(i){$(i).classList.remove('on');});$('menu').classList.remove('on');}
 function showMenu(anchor,items){var m=$('menu');m.innerHTML='';items.forEach(function(it){if(it==='-'){m.appendChild(document.createElement('hr'));return;}if(it.info){var d=document.createElement('div');d.className='mi';d.textContent=it.info;m.appendChild(d);return;}var b=document.createElement('button');if(it.danger)b.className='dgr';b.textContent=it.label;b.onclick=function(){m.classList.remove('on');safe(it.fn);};m.appendChild(b);});var r=anchor.getBoundingClientRect();m.classList.add('on');var w=m.offsetWidth,h=m.offsetHeight;m.style.left=cl(r.right-w,8,Math.max(8,window.innerWidth-w-8))+'px';var top=r.bottom+6;if(top+h>window.innerHeight-8)top=Math.max(8,r.top-h-6);m.style.top=top+'px';}
 var askFn=null;
 function ask(title,html,label,fn){$('askTitle').textContent=title;$('askBody').innerHTML=html;$('askGo').textContent=label;askFn=fn;openDrawer('askDrawer');}
@@ -894,10 +993,9 @@ function doPair(){var code=codeInputs.map(function(i){return i.value;}).join('')
 function doUnpair(){if(!S.token)return;ask('Отвязать устройство?','<div class="note">Панель отправит <b>POST /api/unpair</b>, удалит токен из браузера и остановит автообновление. Агент на ПК продолжит работать — его можно привязать заново по новому коду.</div><div class="tx-r" style="margin-top:14px"><span>Устройство</span><b>'+esc(S.host||'—')+'</b></div>','Отвязать',function(){var old=S.token,oldHost=S.host,oldStats=S.stats,oldHist=S.hist;api('/api/unpair',{json:{token:old}}).catch(function(){return null;}).then(function(){S.token=null;S.host=null;S.stats=null;S.devices=[];S.online=false;S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};ldel('cs_token');closeAll();setLive('off','нет привязки');renderAll();badges();logEv('link','Устройство отвязано',oldHost||'');toast('warn','Устройство отвязано','Автообновление остановлено',function(){S.token=old;S.host=oldHost;S.stats=oldStats;S.hist=oldHist;lset('cs_token',old);logEv('link','Привязка восстановлена',oldHost||'');renderAll();poll(true);loadDevices();});});});}
 
 function sendCmd(cmd,message){if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');openPair();return Promise.resolve(false);}var body={cmd:cmd};if(message)body.message=message;return api('/api/command',{json:body}).then(function(d){logEv('cmd','Команда в очереди',cmd+(message?(' · '+message):'')+(d&&d.id?(' · id '+d.id):''));toast('','Команда отправлена',cmd+' · агент заберёт её в течение 3 сек');beep('ok');return true;}).catch(function(e){logEv('err','Команда не отправлена',cmd+' · '+(e.message||''));toast('err','Не отправлено',e.message||'сервер недоступен');beep('err');return false;});}
-var CMD_RU={ping:'Тест связи',lock:'Блокировка экрана',sleep:'Спящий режим',restart:'Перезагрузка',shutdown:'Выключение'};
-function askCmd(cmd){if(cmd==='ping'||cmd==='lock'){sendCmd(cmd);return;}ask(CMD_RU[cmd]||cmd,'<div class="note">Команда <b>'+esc(cmd)+'</b> уйдёт на <b>'+esc(S.host||'устройство')+'</b>. Агент исполнит её через 5 секунд после получения. Все несохранённые данные на том ПК могут быть потеряны.</div>','Отправить '+esc(cmd),function(){closeAll();sendCmd(cmd);});}
+function askCmd(cmd,msg){if(cmd==='ping'||cmd==='lock'||cmd==='dnd_on'||cmd==='dnd_off'||cmd==='wake'){sendCmd(cmd,msg);return;}ask(CMD_RU[cmd]||cmd,'<div class="note">Команда <b>'+esc(cmd)+'</b> уйдёт на <b>'+esc(S.host||'устройство')+'</b>. Агент исполнит её через 5 секунд после получения. Все несохранённые данные на том ПК могут быть потеряны.</div>','Отправить '+esc(cmd),function(){closeAll();sendCmd(cmd,msg);});}
 var cdTimer=null;
-function startCountdown(sec){S.timerEnd=Date.now()+sec*1000;if(cdTimer)clearInterval(cdTimer);function paint(){var left=Math.max(0,Math.round((S.timerEnd-Date.now())/1000));$('timerVal').textContent=pad2(Math.floor(left/3600))+':'+pad2(Math.floor(left%3600/60))+':'+pad2(left%60);if(left<=0){clearInterval(cdTimer);cdTimer=null;}}paint();cdTimer=setInterval(paint,1000);}
+function startCountdown(sec,msg){S.timerEnd=Date.now()+sec*1000;if(cdTimer)clearInterval(cdTimer);function paint(){var left=Math.max(0,Math.round((S.timerEnd-Date.now())/1000));var tv=$('timerVal');if(tv)tv.textContent=pad2(Math.floor(left/3600))+':'+pad2(Math.floor(left%3600/60))+':'+pad2(left%60);if(left<=0){clearInterval(cdTimer);cdTimer=null;if(msg)toast('Напоминание',msg);}}paint();cdTimer=setInterval(paint,1000);}
 
 function linkCardHTML(title,text){return '<div class="link-card"><div class="link-ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg></div><h2>'+esc(title)+'</h2><p>'+text+'</p><div class="link-acts"><button class="btn pri" data-act="pair">Привязать устройство</button></div><div class="link-steps"><span class="lstep"><b>1</b>Запустите агент на ПК</span><span class="lstep"><b>2</b>Возьмите код в трее</span><span class="lstep"><b>3</b>Введите 6 цифр</span></div></div>';}
 function bindLinkCard(root){root.querySelectorAll('[data-act="pair"]').forEach(function(b){b.onclick=openPair;});}
@@ -911,7 +1009,7 @@ function renderOverview(){var box=$('ovLink');if(!S.token){box.innerHTML=linkCar
 function plural(n,a,b,c){var n10=n%10,n100=n%100;if(n10===1&&n100!==11)return a;if(n10>=2&&n10<=4&&(n100<10||n100>=20))return b;return c;}
 function deltaHTML(cur,prev){if(cur==null||prev==null)return '';var d=cur-prev;if(Math.abs(d)<0.05)return ' <span style="color:var(--dim)">· без изменений</span>';var up=d>0;return ' <b class="'+(up?'u':'d')+'"><svg viewBox="0 0 10 10"><path d="'+(up?'M5 1l4 6H1z':'M5 9L1 3h8z')+'"/></svg>'+nf(Math.abs(d),1)+'</b>';}
 function setKpi(vId,dId,spId,cur,prev,unit,dec,hist,color){var v=$(vId),d=$(dId);if(cur==null){v.textContent='—';d.textContent='нет данных';}else{v.innerHTML=nf(cur,dec)+'<u>'+unit+'</u>';d.innerHTML='текущий срез'+deltaHTML(cur,prev);}drawSpark(spId,hist,color);}
-function renderTop(){var box=$('tpList'),s=S.stats;if(!s||!s.processes.length){box.innerHTML=emptyBlock(S.token?'Нет данных о процессах':'Привяжите устройство',S.token?'Агент ещё не прислал список процессов.':'Топ процессов появится после привязки.',!S.token);bindLinkCard(box);$('tpNote').textContent='—';return;}var list=s.processes.filter(function(p){return S.hidden.indexOf(p.key)<0;});if(S.tpMetric==='risk')list=list.filter(function(p){return p.suspicious;});else list=list.slice().sort(function(a,b){return b[S.tpMetric]-a[S.tpMetric];});list=list.slice(0,6);if(!list.length){box.innerHTML='<div class="empty"><b>Ничего не найдено</b>'+(S.tpMetric==='risk'?'Подозрительных процессов в срезе нет.':'Все процессы скрыты — верните их в разделе «Процессы».')+'</div>';$('tpNote').textContent='0 из '+s.processes.length;return;}var key=S.tpMetric==='risk'?'cpu':S.tpMetric;var max=Math.max.apply(null,list.map(function(p){return p[key];}))||1;var color=S.tpMetric==='ram'?METRICS.ram.color:(S.tpMetric==='risk'?'#a1a1aa':METRICS.cpu.color);box.innerHTML=list.map(function(p,i){var val=key==='ram'?bytes(p.ram,2):nf(p.cpu,1)+'%';return '<div class="tp-row" data-key="'+esc(p.key)+'"><span class="tp-rank">'+pad2(i+1)+'</span><span class="pico">'+esc(p.name[0].toUpperCase())+'</span><div class="tp-main"><div class="tp-n"><b>'+esc(p.name)+'</b><span>PID '+esc(p.pid)+(p.suspicious?' · ⚠':'')+'</span></div><div class="tp-bar"><i style="width:'+cl(p[key]/max*100,3,100)+'%;background:'+color+'"></i></div></div><div class="tp-val"><b>'+val+'</b><span>'+(key==='ram'?'ОЗУ':'ЦП')+'</span></div></div>';}).join('');box.querySelectorAll('.tp-row').forEach(function(r){r.onclick=function(){openProc(r.getAttribute('data-key'));};});$('tpNote').textContent='Показаны '+list.length+' из '+s.processes.length+' процессов среза';}
+function renderTop(){var box=$('tpList'),s=S.stats;if(!s||!s.processes.length){box.innerHTML=emptyBlock(S.token?'Нет данных о процессах':'Привяжите устройство',S.token?'Агент ещё не прислал список процессов.':'Топ процессов появится после привязки.',!S.token);bindLinkCard(box);$('tpNote').textContent='—';return;}var list=s.processes.filter(function(p){return S.hidden.indexOf(p.key)<0;});if(S.tpMetric==='risk')list=list.filter(function(p){return p.suspicious;});else list=list.slice().sort(function(a,b){return b[S.tpMetric]-a[S.tpMetric];});list=list.slice(0,6);if(!list.length){box.innerHTML='<div class="empty"><b>Ничего не найдено</b>'+(S.tpMetric==='risk'?'Подозрительных процессов в срезе нет.':'Все процессы скрыты — верните их в разделе «Процессы».')+'</div>';$('tpNote').textContent='0 из '+s.processes.length;return;}var key=S.tpMetric==='risk'?'cpu':S.tpMetric;var max=Math.max.apply(null,list.map(function(p){return p[key];}))||1;var color=S.tpMetric==='ram'?METRICS.ram.color:(S.tpMetric==='risk'?'#a1a1aa':METRICS.cpu.color);box.innerHTML=list.map(function(p,i){var val=key==='ram'?bytes(p.ram,2):nf(p.cpu,1)+'%';return '<div class="tp-row" data-key="'+esc(p.key)+'"><span class="tp-rank">'+pad2(i+1)+'</span><span class="pico">'+esc(p.name[0].toUpperCase())+'</span><div class="tp-main"><div class="tp-n"><b>'+esc(p.name)+'</b><span>PID '+esc(p.pid)+(p.suspicious?' · !':'')+'</span></div><div class="tp-bar"><i style="width:'+cl(p[key]/max*100,3,100)+'%;background:'+color+'"></i></div></div><div class="tp-val"><b>'+val+'</b><span>'+(key==='ram'?'ОЗУ':'ЦП')+'</span></div></div>';}).join('');box.querySelectorAll('.tp-row').forEach(function(r){r.onclick=function(){openProc(r.getAttribute('data-key'));};});$('tpNote').textContent='Показаны '+list.length+' из '+s.processes.length+' процессов среза';}
 function renderGauge(){var svg=$('gaugeSvg');svg.innerHTML='';var s=S.stats,share=s&&s.ram.total?cl(s.ram.used/s.ram.total,0,1):0;var cx=130,cy=118,rIn=64,rOut=104,total=64,start=140,sweep=260;for(var i=0;i<total;i++){var a=(start+sweep*i/(total-1))*Math.PI/180;var lit=s?i/total<share:false,len=lit?rOut:rOut-9;var ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',(cx+Math.cos(a)*rIn).toFixed(1));ln.setAttribute('y1',(cy+Math.sin(a)*rIn).toFixed(1));ln.setAttribute('x2',(cx+Math.cos(a)*len).toFixed(1));ln.setAttribute('y2',(cy+Math.sin(a)*len).toFixed(1));ln.setAttribute('stroke',lit?'#e4e4e7':'#2e2e2e');ln.setAttribute('stroke-width','3.4');ln.setAttribute('stroke-linecap','round');ln.setAttribute('opacity',lit?String(.55+.45*(i/total)):'0.9');svg.appendChild(ln);}$('memV').textContent=s?bytes(s.ram.used,1):'—';$('memS').textContent=s?('из '+bytes(s.ram.total,0)+' · '+nf(share*100,1)+'%'):(S.token?'ожидание данных':'привяжите устройство');}
 function renderBarcode(){var bc=$('barcode');bc.innerHTML='';var arr=S.hist.rx,n=76;var max=arr.length?Math.max.apply(null,arr):0;for(var i=0;i<n;i++){var el=document.createElement('i');var idx=arr.length-n+i;if(idx>=0&&max>0){var v=arr[idx];el.style.height=cl(4+v/max*30,4,34).toFixed(0)+'px';el.style.background='var(--m-rx)';el.style.opacity=String(.35+.65*(v/max));}else{el.style.height='4px';}bc.appendChild(el);}var s=S.stats;$('netNow').textContent=s?nf(METRICS.rx.get(s),2)+' Мбит/с':'—';$('netUp').textContent=s?('↑ '+nf(METRICS.tx.get(s),2)+' Мбит/с'):'↑ —';}
 
@@ -925,16 +1023,15 @@ function drawMain(){var m=METRICS[S.mainMetric],arr=S.hist[S.mainMetric];var geo
 
 function procList(){var s=S.stats;if(!s)return[];var l=s.processes.filter(function(p){return S.hidden.indexOf(p.key)<0;});if(S.query){var q=S.query.toLowerCase();l=l.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1||p.pid.indexOf(q)>-1;});}if(S.filter==='heavy')l=l.filter(function(p){return p.cpu>5;});else if(S.filter==='mem')l=l.filter(function(p){return p.ram>GB;});else if(S.filter==='risk')l=l.filter(function(p){return p.suspicious;});return l.slice().sort(function(a,b){var pa=S.pinned.indexOf(a.key),pb=S.pinned.indexOf(b.key);if(pa>-1&&pb<0)return -1;if(pb>-1&&pa<0)return 1;var x,y;if(S.sortK==='name'){x=a.name.toLowerCase();y=b.name.toLowerCase();}else if(S.sortK==='pid'){x=num(a.pid);y=num(b.pid);}else{x=a[S.sortK];y=b[S.sortK];}return x<y?-S.sortD:x>y?S.sortD:0;});}
 function procStatus(p){if(p.suspicious)return '<span class="st bd">Подозрительный</span>';if(p.cpu>25)return '<span class="st wr">Высокая нагрузка</span>';if(p.cpu<0.3&&p.ram<80*1048576)return '<span class="st id">Простой</span>';return '<span class="st ok">Норма</span>';}
-function renderProcs(){var b=$('pBody'),l=procList();if(!S.token){b.innerHTML='<tr><td colspan="7">'+emptyBlock('Привяжите устройство','Список процессов приходит с агента вместе с остальными метриками.',true)+'</td></tr>';bindLinkCard(b);}else if(!S.stats){b.innerHTML='<tr><td colspan="7">'+emptyBlock('Ожидание данных','Агент ещё не прислал срез. Обновление каждые 5 секунд.',false)+'</td></tr>';}else if(!l.length){b.innerHTML='<tr><td colspan="7"><div class="empty"><b>Ничего не найдено</b>Измените поиск или фильтр. Скрытые процессы можно вернуть через меню «···».</div></td></tr>';}else{var totalRam=S.stats.ram.total||0;b.innerHTML=l.map(function(p){var isSel=S.sel.indexOf(p.key)>-1;var share=totalRam?p.ram/totalRam*100:0;return '<tr draggable="true" data-key="'+esc(p.key)+'" class="'+(isSel?'sel':'')+'"><td><input type="checkbox" class="cb rcb" data-key="'+esc(p.key)+'"'+(isSel?' checked':'')+' aria-label="Выбрать"></td><td><div class="cell-n"><span class="grip">⠿</span><span class="pico">'+esc(p.name[0].toUpperCase())+'</span>'+(S.pinned.indexOf(p.key)>-1?'<span style="color:var(--acc);font-size:10px">★</span>':'')+'<b>'+esc(p.name)+'</b></div></td><td style="color:var(--mute)">'+esc(p.pid)+'</td><td>'+nf(p.cpu,1)+'%<div class="mini"><i style="width:'+cl(p.cpu,1,100)+'%"></i></div></td><td>'+bytes(p.ram,2)+'</td><td>'+nf(share,1)+'%<div class="mini"><i style="width:'+cl(share,1,100)+'%;background:var(--m-ram)"></i></div></td><td>'+procStatus(p)+'</td></tr>';}).join('');b.querySelectorAll('tr[data-key]').forEach(function(tr){var key=tr.getAttribute('data-key');tr.addEventListener('click',function(e){if(e.target.classList.contains('rcb')||e.target.classList.contains('grip'))return;openProc(key);});tr.addEventListener('dragstart',function(e){S.dragKey=key;tr.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text','1');}catch(x){}});tr.addEventListener('dragend',function(){S.dragKey=null;tr.classList.remove('drag');b.querySelectorAll('tr').forEach(function(t){t.classList.remove('over');});});tr.addEventListener('dragover',function(e){e.preventDefault();if(S.dragKey&&S.dragKey!==key)tr.classList.add('over');});tr.addEventListener('dragleave',function(){tr.classList.remove('over');});tr.addEventListener('drop',function(e){e.preventDefault();tr.classList.remove('over');if(!S.dragKey||S.dragKey===key)return;var backup=S.pinned.slice();if(S.pinned.indexOf(S.dragKey)<0)S.pinned.push(S.dragKey);if(S.pinned.indexOf(key)<0)S.pinned.push(key);var from=S.pinned.indexOf(S.dragKey),to=S.pinned.indexOf(key);S.pinned.splice(from,1);S.pinned.splice(to,0,S.dragKey);lset('cs_pinned',JSON.stringify(S.pinned));renderProcs();toast('info','Порядок изменён','Процесс закреплён и перемещён',function(){S.pinned=backup;lset('cs_pinned',JSON.stringify(S.pinned));renderProcs();});});});b.querySelectorAll('.rcb').forEach(function(c){c.addEventListener('click',function(e){e.stopPropagation();var k=c.getAttribute('data-key'),i=S.sel.indexOf(k);if(c.checked&&i<0)S.sel.push(k);if(!c.checked&&i>-1)S.sel.splice(i,1);renderProcs();});});}document.querySelectorAll('#p-processes th.s').forEach(function(th){var on=th.getAttribute('data-k')===S.sortK;th.classList.toggle('act',on);var a=th.querySelector('.ar');if(a)a.textContent=on?(S.sortD===1?'▴':'▾'):'▾';});$('selAll').checked=l.length>0&&l.every(function(p){return S.sel.indexOf(p.key)>-1;});$('bulkN').textContent=S.sel.length;$('bulk').classList.toggle('on',S.sel.length>0);renderViews();}
-function renderViews(){var v=$('views');v.innerHTML='';if(!S.views.length){v.innerHTML='<span style="font-size:11.5px;color:var(--dim)">Сохранённых видов нет — настройте фильтр и нажмите «Сохранить вид»</span>';return;}S.views.forEach(function(x){var el=document.createElement('span');el.className='view';var b=document.createElement('b');b.textContent=x.name;b.onclick=function(){S.query=x.q;S.filter=x.f;S.sortK=x.k;S.sortD=x.d;$('pSearch').value=S.query;document.querySelectorAll('#pFilters .chip').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-f')===S.filter);});renderProcs();toast('info','Вид применён',x.name);};var d=document.createElement('button');d.textContent='✕';d.setAttribute('aria-label','Удалить вид');d.onclick=function(){var i=S.views.indexOf(x);S.views.splice(i,1);lset('cs_views',JSON.stringify(S.views));renderViews();toast('warn','Вид удалён',x.name,function(){S.views.splice(i,0,x);lset('cs_views',JSON.stringify(S.views));renderViews();});};el.appendChild(b);el.appendChild(d);v.appendChild(el);});}
+function renderProcs(){var b=$('pBody'),l=procList();if(!S.token){b.innerHTML='<tr><td colspan="7">'+emptyBlock('Привяжите устройство','Список процессов приходит с агента вместе с остальными метриками.',true)+'</td></tr>';bindLinkCard(b);}else if(!S.stats){b.innerHTML='<tr><td colspan="7">'+emptyBlock('Ожидание данных','Агент ещё не прислал срез. Обновление каждые 5 секунд.',false)+'</td></tr>';}else if(!l.length){b.innerHTML='<tr><td colspan="7"><div class="empty"><b>Ничего не найдено</b>Измените поиск или фильтр. Скрытые процессы можно вернуть через меню «···».</div></td></tr>';}else{var totalRam=S.stats.ram.total||0;b.innerHTML=l.map(function(p){var isSel=S.sel.indexOf(p.key)>-1;var share=totalRam?p.ram/totalRam*100:0;return '<tr draggable="true" data-key="'+esc(p.key)+'" class="'+(isSel?'sel':'')+'"><td><input type="checkbox" class="cb rcb" data-key="'+esc(p.key)+'"'+(isSel?' checked':'')+' aria-label="Выбрать"></td><td><div class="cell-n"><span class="grip">::</span><span class="pico">'+esc(p.name[0].toUpperCase())+'</span>'+(S.pinned.indexOf(p.key)>-1?'<span style="color:var(--acc);font-size:10px">★</span>':'')+'<b>'+esc(p.name)+'</b></div></td><td style="color:var(--mute)">'+esc(p.pid)+'</td><td>'+nf(p.cpu,1)+'%<div class="mini"><i style="width:'+cl(p.cpu,1,100)+'%"></i></div></td><td>'+bytes(p.ram,2)+'</td><td>'+nf(share,1)+'%<div class="mini"><i style="width:'+cl(share,1,100)+'%;background:var(--m-ram)"></i></div></td><td>'+procStatus(p)+'</td></tr>';}).join('');b.querySelectorAll('tr[data-key]').forEach(function(tr){var key=tr.getAttribute('data-key');tr.addEventListener('click',function(e){if(e.target.classList.contains('rcb')||e.target.classList.contains('grip'))return;openProc(key);});tr.addEventListener('dragstart',function(e){S.dragKey=key;tr.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text','1');}catch(x){}});tr.addEventListener('dragend',function(){S.dragKey=null;tr.classList.remove('drag');b.querySelectorAll('tr').forEach(function(t){t.classList.remove('over');});});tr.addEventListener('dragover',function(e){e.preventDefault();if(S.dragKey&&S.dragKey!==key)tr.classList.add('over');});tr.addEventListener('dragleave',function(){tr.classList.remove('over');});tr.addEventListener('drop',function(e){e.preventDefault();tr.classList.remove('over');if(!S.dragKey||S.dragKey===key)return;var backup=S.pinned.slice();if(S.pinned.indexOf(S.dragKey)<0)S.pinned.push(S.dragKey);if(S.pinned.indexOf(key)<0)S.pinned.push(key);var from=S.pinned.indexOf(S.dragKey),to=S.pinned.indexOf(key);S.pinned.splice(from,1);S.pinned.splice(to,0,S.dragKey);lset('cs_pinned',JSON.stringify(S.pinned));renderProcs();toast('info','Порядок изменён','Процесс закреплён и перемещён',function(){S.pinned=backup;lset('cs_pinned',JSON.stringify(S.pinned));renderProcs();});});});b.querySelectorAll('.rcb').forEach(function(c){c.addEventListener('click',function(e){e.stopPropagation();var k=c.getAttribute('data-key'),i=S.sel.indexOf(k);if(c.checked&&i<0)S.sel.push(k);if(!c.checked&&i>-1)S.sel.splice(i,1);renderProcs();});});}document.querySelectorAll('#p-processes th.s').forEach(function(th){var on=th.getAttribute('data-k')===S.sortK;th.classList.toggle('act',on);var a=th.querySelector('.ar');if(a)a.textContent=on?(S.sortD===1?'▴':'▾'):'▾';});$('selAll').checked=l.length>0&&l.every(function(p){return S.sel.indexOf(p.key)>-1;});$('bulkN').textContent=S.sel.length;$('bulk').classList.toggle('on',S.sel.length>0);renderViews();}
+function renderViews(){var v=$('views');v.innerHTML='';if(!S.views.length){v.innerHTML='<span style="font-size:11.5px;color:var(--dim)">Сохранённых видов нет — настройте фильтр и нажмите «Сохранить вид»</span>';return;}S.views.forEach(function(x){var el=document.createElement('span');el.className='view';var b=document.createElement('b');b.textContent=x.name;b.onclick=function(){S.query=x.q;S.filter=x.f;S.sortK=x.k;S.sortD=x.d;$('pSearch').value=S.query;document.querySelectorAll('#pFilters .chip').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-f')===S.filter);});renderProcs();toast('info','Вид применён',x.name);};var d=document.createElement('button');d.textContent='x';d.setAttribute('aria-label','Удалить вид');d.onclick=function(){var i=S.views.indexOf(x);S.views.splice(i,1);lset('cs_views',JSON.stringify(S.views));renderViews();toast('warn','Вид удалён',x.name,function(){S.views.splice(i,0,x);lset('cs_views',JSON.stringify(S.views));renderViews();});};el.appendChild(b);el.appendChild(d);v.appendChild(el);});}
 function openProc(key){var s=S.stats;if(!s)return;var p=s.processes.filter(function(x){return x.key===key;})[0];if(!p){toast('warn','Процесс не найден','Он мог завершиться к следующему срезу');return;}var share=s.ram.total?p.ram/s.ram.total*100:0;$('detTitle').textContent=p.name;$('detBody').innerHTML='<div class="dm"><div class="b"><div class="l">ЦП</div><div class="v">'+nf(p.cpu,1)+'%</div></div><div class="b"><div class="l">ОЗУ</div><div class="v">'+bytes(p.ram,2)+'</div></div></div><div class="sec-t">Сведения из среза</div><div class="tx-r"><span>PID</span><b>'+esc(p.pid)+'</b></div><div class="tx-r"><span>Доля ОЗУ системы</span><b>'+nf(share,2)+'%</b></div><div class="tx-r"><span>Статус</span>'+procStatus(p)+'</div><div class="tx-r"><span>Устройство</span><b>'+esc(s.hostname)+'</b></div><div class="tx-r"><span>Срез получен</span><b>'+hhmmss(s.timestamp)+'</b></div>'+(p.suspicious?'<div class="note" style="margin-top:12px;border-left-color:var(--down)"><b>Помечен агентом как подозрительный.</b> Признак выставляется эвристикой агента по имени и пути запуска.</div>':'');$('detFoot').innerHTML='';var pin=document.createElement('button');pin.className='btn full';pin.textContent=S.pinned.indexOf(p.key)>-1?'Открепить':'Закрепить';pin.onclick=function(){var i=S.pinned.indexOf(p.key);if(i>-1)S.pinned.splice(i,1);else S.pinned.unshift(p.key);lset('cs_pinned',JSON.stringify(S.pinned));renderProcs();closeAll();toast('info',i>-1?'Откреплено':'Закреплено',p.name);};var hide=document.createElement('button');hide.className='btn dgr full';hide.textContent='Скрыть';hide.onclick=function(){S.hidden.push(p.key);lset('cs_hidden',JSON.stringify(S.hidden));renderProcs();renderTop();closeAll();toast('warn','Процесс скрыт',p.name,function(){var i=S.hidden.indexOf(p.key);if(i>-1)S.hidden.splice(i,1);lset('cs_hidden',JSON.stringify(S.hidden));renderProcs();renderTop();});};var cp=document.createElement('button');cp.className='btn full';cp.textContent='Копировать';cp.onclick=function(){copy(p.name+' · PID '+p.pid+' · ЦП '+nf(p.cpu,1)+'% · ОЗУ '+bytes(p.ram,2),p.name);};$('detFoot').appendChild(pin);$('detFoot').appendChild(hide);$('detFoot').appendChild(cp);openDrawer('detDrawer');}
 
 function renderAnalytics(){var s=S.stats,h=S.hist;$('anCpuV').innerHTML=(s?nf(METRICS.cpu.get(s),1):'—')+'<u>%</u>';$('anRamV').innerHTML=(s?nf(METRICS.ram.get(s),1):'—')+'<u>%</u>';$('anNetV').innerHTML=(s?nf(METRICS.rx.get(s),2):'—')+'<u>Мбит/с ↓</u>';$('anCpuSub').textContent=h.cpu.length?('история · '+h.cpu.length+' '+plural(h.cpu.length,'срез','среза','срезов')):'история срезов';$('anRamSub').textContent=s?(bytes(s.ram.used,1)+' из '+bytes(s.ram.total,0)):'история срезов';var et=S.token?'Ожидание данных агента':'Привяжите устройство';var es=S.token?'График появится после второго среза.':'История строится только из реальных данных.';drawSeries('cvCpu','anCpuEmpty',[{data:h.cpu,color:METRICS.cpu.color}],{axis:true,grid:true,type:'area',fixed:100,emptyTitle:et,emptySub:es,spin:!!(S.token&&!s)});drawSeries('cvRam','anRamEmpty',[{data:h.ram,color:METRICS.ram.color}],{axis:true,grid:true,type:'area',fixed:100,emptyTitle:et,emptySub:es,spin:!!(S.token&&!s)});drawSeries('cvNet','anNetEmpty',[{data:h.rx,color:METRICS.rx.color},{data:h.tx,color:METRICS.tx.color}],{axis:true,grid:true,type:'line',fixed:null,emptyTitle:et,emptySub:es,spin:!!(S.token&&!s)});$('anDiskV').textContent=s?bytes(s.disk.used,1):'—';var db=$('diskBars');if(!s||!s.disk.total){db.innerHTML='<div class="empty" style="padding:20px 0">'+(S.token?'Агент ещё не прислал данные накопителя.':'Привяжите устройство, чтобы увидеть накопитель.')+'</div>';}else{var used=s.disk.used,free=s.disk.free||Math.max(0,s.disk.total-used),total=s.disk.total;db.innerHTML=[{n:'Занято',v:used,c:'var(--m-disk)'},{n:'Свободно',v:free,c:'#3f3f46'}].map(function(d){return '<div class="hb"><div class="t"><b>'+d.n+'</b><span>'+bytes(d.v,2)+' · '+nf(d.v/total*100,1)+'%</span></div><div class="track"><i style="width:'+cl(d.v/total*100,0,100)+'%;background:'+d.c+'"></i></div></div>';}).join('')+'<div class="hb"><div class="t"><b>Всего</b><span>'+bytes(total,2)+'</span></div><div class="track"><i style="width:100%;background:#2e2e2e"></i></div></div>';}
 }
-function renderControl(){var box=$('ctlLink');if(!S.token){box.innerHTML=linkCardHTML('Привяжите устройство','Команды отправляются только на привязанный компьютер. После привязки здесь появятся тест связи, блокировка, сон, перезагрузка, выключение, таймер и своё сообщение.');bindLinkCard(box);}else box.innerHTML='';var dis=!S.token;$('cmdGrid').querySelectorAll('[data-cmd]').forEach(function(b){b.disabled=dis;});$('timerBtn').disabled=dis;$('cmdMsgBtn').disabled=dis;$('cmdMsg').disabled=dis;}
-function renderDevices(){var g=$('devGrid');if(!S.token){g.innerHTML='<div style="grid-column:1/-1">'+linkCardHTML('Привяжите устройство','Список устройств приходит из <b>GET /api/devices</b> и доступен после привязки. Каждая привязка — отдельный токен, между ними можно переключаться.')+'</div>';bindLinkCard(g);return;}if(!S.devices.length){g.innerHTML='<div class="acard" style="grid-column:1/-1"><div class="empty"><b>Список пуст или недоступен</b>Нажмите «Обновить список». Сервер отдаёт устройства только при валидном токене.</div></div>';return;}g.innerHTML=S.devices.map(function(d,i){var cur=d.token===S.token;return '<div class="dcard" data-i="'+i+'"><div class="top"><span class="di">🖥</span><div style="flex:1;min-width:0"><b>'+esc(d.hostname)+'</b><div class="os">'+(cur?'текущее устройство в панели':'привязка на сервере')+'</div></div><span class="badge '+(d.online?'ok':'wr')+'">'+(d.online?'на связи':'офлайн')+'</span></div><div class="dspec"><span>Код привязки</span><b>'+esc(d.code)+'</b></div><div class="dspec"><span>Последние данные</span><b>'+ago(d.lastSeen)+'</b></div><div class="dspec"><span>Метрики</span><b>'+(d.hasStats?'есть':'нет')+'</b></div><div class="dspec"><span>Токен</span><b style="font-family:monospace;font-size:11px">'+esc(String(d.token).slice(0,12))+'…</b></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+(cur?'<button class="btn sm full" disabled>Открыто</button>':'<button class="btn sm pri full" data-a="use">Открыть данные</button>')+'<button class="btn sm dgr" data-a="un">Отвязать</button></div></div>';}).join('');g.querySelectorAll('.dcard').forEach(function(c){var d=S.devices[+c.getAttribute('data-i')];var use=c.querySelector('[data-a="use"]');if(use)use.onclick=function(){S.token=d.token;S.host=d.hostname;S.stats=null;S.prev=null;S.online=false;S.errStreak=0;S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};lset('cs_token',d.token);logEv('link','Переключение устройства',d.hostname);toast('info','Устройство выбрано',d.hostname);renderAll();poll(true);};c.querySelector('[data-a="un"]').onclick=function(){ask('Отвязать '+d.hostname+'?','<div class="note">Будет отправлен <b>POST /api/unpair</b> для этого токена. Привязка исчезнет со сервера, агент придётся привязывать заново по новому коду.</div>','Отвязать',function(){var tok=d.token,name=d.hostname,wasCur=tok===S.token;api('/api/unpair',{json:{token:tok},headers:{'X-Pair-Token':tok}}).catch(function(){return null;}).then(function(){closeAll();if(wasCur){S.token=null;S.host=null;S.stats=null;ldel('cs_token');S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};}logEv('link','Устройство отвязано',name);toast('warn','Отвязано',name);renderAll();loadDevices();});});};});}
+function renderControl(){var box=$('ctlLink');if(!S.token){box.innerHTML=linkCardHTML('Привяжите устройство','Команды отправляются только на привязанный компьютер. После привязки здесь появятся все кнопки управления.');bindLinkCard(box);}else box.innerHTML='';var dis=!S.token;$('cmdGrid').querySelectorAll('[data-cmd]').forEach(function(b){b.disabled=dis;});$('schedSubmit').disabled=dis;renderAlarms();}
+function renderDevices(){var g=$('devGrid');if(!S.token){g.innerHTML='<div style="grid-column:1/-1">'+linkCardHTML('Привяжите устройство','Список устройств приходит из <b>GET /api/devices</b> и доступен после привязки. Каждая привязка — отдельный токен, между ними можно переключаться.')+'</div>';bindLinkCard(g);return;}if(!S.devices.length){g.innerHTML='<div class="acard" style="grid-column:1/-1"><div class="empty"><b>Список пуст или недоступен</b>Нажмите «Обновить список». Сервер отдаёт устройства только при валидном токене.</div></div>';return;}g.innerHTML=S.devices.map(function(d,i){var cur=d.token===S.token;return '<div class="dcard" data-i="'+i+'"><div class="top"><span class="di">PC</span><div style="flex:1;min-width:0"><b>'+esc(d.hostname)+'</b><div class="os">'+(cur?'текущее устройство в панели':'привязка на сервере')+'</div></div><span class="badge '+(d.online?'ok':'wr')+'">'+(d.online?'на связи':'офлайн')+'</span></div><div class="dspec"><span>Код привязки</span><b>'+esc(d.code)+'</b></div><div class="dspec"><span>Последние данные</span><b>'+ago(d.lastSeen)+'</b></div><div class="dspec"><span>Метрики</span><b>'+(d.hasStats?'есть':'нет')+'</b></div><div class="dspec"><span>Токен</span><b style="font-family:monospace;font-size:11px">'+esc(String(d.token).slice(0,12))+'…</b></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+(cur?'<button class="btn sm full" disabled>Открыто</button>':'<button class="btn sm pri full" data-a="use">Открыть данные</button>')+'<button class="btn sm dgr" data-a="un">Отвязать</button></div></div>';}).join('');g.querySelectorAll('.dcard').forEach(function(c){var d=S.devices[+c.getAttribute('data-i')];var use=c.querySelector('[data-a="use"]');if(use)use.onclick=function(){S.token=d.token;S.host=d.hostname;S.stats=null;S.prev=null;S.online=false;S.errStreak=0;S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};lset('cs_token',d.token);logEv('link','Переключение устройства',d.hostname);toast('info','Устройство выбрано',d.hostname);renderAll();poll(true);};c.querySelector('[data-a="un"]').onclick=function(){ask('Отвязать '+d.hostname+'?','<div class="note">Будет отправлен <b>POST /api/unpair</b> для этого токена. Привязка исчезнет со сервера, агент придётся привязывать заново по новому коду.</div>','Отвязать',function(){var tok=d.token,name=d.hostname,wasCur=tok===S.token;api('/api/unpair',{json:{token:tok},headers:{'X-Pair-Token':tok}}).catch(function(){return null;}).then(function(){closeAll();if(wasCur){S.token=null;S.host=null;S.stats=null;ldel('cs_token');S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};}logEv('link','Устройство отвязано',name);toast('warn','Отвязано',name);renderAll();loadDevices();});});};});}
 
-/* ---------- страница Скачать ---------- */
 function loadDlInfo(){
   if(!S.url){renderDlPlaceholder('адрес сервера не задан');return;}
   api('/api/download',{auth:false}).then(function(d){
@@ -977,11 +1074,11 @@ function copyDlUrl(){
 }
 function renderDownload(){if(!S.dlInfo)loadDlInfo();}
 
-function renderEvents(){var list=S.events.filter(function(e){if(S.evFilter!=='all'&&e.type!==S.evFilter)return false;if(S.evQuery){var q=S.evQuery.toLowerCase();return (e.title+' '+e.text).toLowerCase().indexOf(q)>-1;}return true;});var box=$('evList');if(!list.length){box.innerHTML='<div class="empty"><b>Журнал пуст</b>Здесь появятся реальные события: привязка, отправка команд, загрузки, ошибки связи.</div>';return;}box.innerHTML=list.map(function(e,i){return '<div class="ev '+(e.read?'':'unread')+'" data-i="'+i+'"><span class="ev-i">'+evIcon(e.type)+'</span><div class="ev-b"><b>'+esc(e.title)+'</b><p>'+esc(e.text)+'</p></div><span class="ev-t">'+hhmmss(e.ts)+'</span><button data-a="r">'+(e.read?'Непрочитано':'Прочитано')+'</button><button data-a="d" aria-label="Удалить">✕</button></div>';}).join('');box.querySelectorAll('.ev').forEach(function(row){var e=list[+row.getAttribute('data-i')];row.onclick=function(ev){if(ev.target.tagName==='BUTTON')return;openEvent(e);};row.querySelector('[data-a="r"]').onclick=function(ev){ev.stopPropagation();e.read=!e.read;persistEvents();renderEvents();badges();};row.querySelector('[data-a="d"]').onclick=function(ev){ev.stopPropagation();var i=S.events.indexOf(e);if(i<0)return;S.events.splice(i,1);persistEvents();renderEvents();badges();toast('warn','Событие удалено',e.title,function(){S.events.splice(i,0,e);persistEvents();renderEvents();badges();});};});}
+function renderEvents(){var list=S.events.filter(function(e){if(S.evFilter!=='all'&&e.type!==S.evFilter)return false;if(S.evQuery){var q=S.evQuery.toLowerCase();return (e.title+' '+e.text).toLowerCase().indexOf(q)>-1;}return true;});var box=$('evList');if(!list.length){box.innerHTML='<div class="empty"><b>Журнал пуст</b>Здесь появятся реальные события: привязка, отправка команд, загрузки, ошибки связи.</div>';return;}box.innerHTML=list.map(function(e,i){return '<div class="ev '+(e.read?'':'unread')+'" data-i="'+i+'"><span class="ev-i">'+evIcon(e.type)+'</span><div class="ev-b"><b>'+esc(e.title)+'</b><p>'+esc(e.text)+'</p></div><span class="ev-t">'+hhmmss(e.ts)+'</span><button data-a="r">'+(e.read?'Непрочитано':'Прочитано')+'</button><button data-a="d" aria-label="Удалить">x</button></div>';}).join('');box.querySelectorAll('.ev').forEach(function(row){var e=list[+row.getAttribute('data-i')];row.onclick=function(ev){if(ev.target.tagName==='BUTTON')return;openEvent(e);};row.querySelector('[data-a="r"]').onclick=function(ev){ev.stopPropagation();e.read=!e.read;persistEvents();renderEvents();badges();};row.querySelector('[data-a="d"]').onclick=function(ev){ev.stopPropagation();var i=S.events.indexOf(e);if(i<0)return;S.events.splice(i,1);persistEvents();renderEvents();badges();toast('warn','Событие удалено',e.title,function(){S.events.splice(i,0,e);persistEvents();renderEvents();badges();});};});}
 function persistEvents(){lset('cs_events',JSON.stringify(S.events.slice(0,120)));}
 function openEvent(e){$('detTitle').textContent=e.title;$('detBody').innerHTML='<div class="sec-t">Событие</div><div class="tx-r"><span>Тип</span><b>'+({link:'Привязка',cmd:'Команда',dl:'Загрузка',err:'Ошибка',info:'Информация'}[e.type]||e.type)+'</b></div><div class="tx-r"><span>Время</span><b>'+new Date(e.ts).toLocaleString('ru-RU')+'</b></div><div class="tx-r"><span>Устройство</span><b>'+esc(S.host||'—')+'</b></div><div class="sec-t">Подробности</div><div class="note">'+esc(e.text||'Без дополнительных сведений')+'</div>';$('detFoot').innerHTML='';var b=document.createElement('button');b.className='btn full';b.textContent=e.read?'Отметить непрочитанным':'Отметить прочитанным';b.onclick=function(){e.read=!e.read;persistEvents();renderEvents();badges();closeAll();};var c=document.createElement('button');c.className='btn full';c.textContent='Копировать';c.onclick=function(){copy(e.title+'\n'+e.text+'\n'+new Date(e.ts).toLocaleString('ru-RU'),'Событие');};$('detFoot').appendChild(b);$('detFoot').appendChild(c);openDrawer('detDrawer');}
 
-function go(p){S.page=p;lset('cs_page',p);document.querySelectorAll('.page').forEach(function(s){s.classList.remove('on');});var el=$('p-'+p);if(el)el.classList.add('on');document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-p')===p);});var t=TITLES[p]||['',''];if(p==='overview'){var h=new Date().getHours();$('pgTitle').textContent=h<5?'Доброй ночи':(h<12?'Доброе утро':(h<18?'Добрый день':'Добрый вечер'));}else $('pgTitle').textContent=t[0];$('pgSub').textContent=t[1];$('mainScroll').scrollTop=0;renderAll();if(p==='download')loadDlInfo();closeSide();}
+function go(p){S.page=p;lset('cs_page',p);document.querySelectorAll('.page').forEach(function(s){s.classList.remove('on');});var el=$('p-'+p);if(el)el.classList.add('on');document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-p')===p);});document.querySelectorAll('.bottom-nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===p);});var t=TITLES[p]||['',''];if(p==='overview'){var h=new Date().getHours();$('pgTitle').textContent=h<5?'Доброй ночи':(h<12?'Доброе утро':(h<18?'Добрый день':'Добрый вечер'));}else $('pgTitle').textContent=t[0];$('pgSub').textContent=t[1];$('mainScroll').scrollTop=0;renderAll();if(p==='download')loadDlInfo();closeSide();}
 function openSide(){$('side').classList.add('open');$('mscrim').classList.add('on');}
 function closeSide(){$('side').classList.remove('open');$('mscrim').classList.remove('on');}
 function tickClock(){var n=new Date(),hm=pad2(n.getHours())+':'+pad2(n.getMinutes());$('scHM').textContent=hm;$('scS').textContent=':'+pad2(n.getSeconds());$('scS').style.display=S.seconds?'':'none';$('mClock').textContent=hm;$('scDate').textContent=WDS[n.getDay()]+', '+n.getDate()+' '+MON[n.getMonth()];if(S.token&&S.lastOk)$('liveTxt').textContent=S.online?('обновлено '+ago(S.lastOk)):$('liveTxt').textContent;if(S.token&&S.stats){var fresh=Date.now()-S.lastOk<15000;if(S.online!==fresh){S.online=fresh;renderChrome();}}}
@@ -994,6 +1091,134 @@ function setupSettings(){bindRange('rRad','oRad','px',function(v){R.style.setPro
 function exportCsv(){var l=procList();if(!l.length){toast('warn','Нечего выгружать','Нет данных о процессах');return;}var rows=[['Процесс','PID','ЦП %','ОЗУ байт','ОЗУ ГБ','Доля ОЗУ %','Подозрительный','Устройство','Срез']];var total=S.stats&&S.stats.ram.total||0;l.forEach(function(p){rows.push([p.name,p.pid,p.cpu.toFixed(2),Math.round(p.ram),(p.ram/GB).toFixed(3),total?(p.ram/total*100).toFixed(2):'0',p.suspicious?'да':'нет',S.stats.hostname,new Date(S.stats.timestamp).toISOString()]);});dl('chances-processes.csv',rows.map(function(r){return r.join(';');}).join('\n'),'text/csv;charset=utf-8');toast('','CSV выгружен',l.length+' строк');}
 function exportHist(){var h=S.hist;if(!h.t.length){toast('warn','История пуста','Дождитесь срезов агента');return;}var rows=[['timestamp','iso','cpu_pct','ram_pct','disk_pct','rx_mbps','tx_mbps']];h.t.forEach(function(t,i){rows.push([t,new Date(t).toISOString(),h.cpu[i].toFixed(2),h.ram[i].toFixed(2),h.disk[i].toFixed(2),h.rx[i].toFixed(3),h.tx[i].toFixed(3)]);});dl('chances-history.csv',rows.map(function(r){return r.join(';');}).join('\n'),'text/csv;charset=utf-8');toast('','История выгружена',h.t.length+' срезов');}
 
+function toggleMode(){
+  var isMobile=document.body.classList.contains('mobile');
+  document.body.classList.toggle('mobile');
+  var label=isMobile?'M':'D';
+  $('modeToggleDesk').textContent=label;
+  $('modeToggleMob').textContent=label;
+  localStorage.setItem('cs_mode',isMobile?'desktop':'mobile');
+  setTimeout(function(){renderAll();drawMain();},300);
+}
+
+function renderSchedTime(){
+  var box=$('schedTime');
+  if(S.schedMode==='timer'){
+    box.innerHTML=
+      '<div class="col"><input type="number" id="sH" min="0" max="23" value="0"><div class="lbl">часы</div></div>'+
+      '<span>:</span>'+
+      '<div class="col"><input type="number" id="sM" min="0" max="59" value="30"><div class="lbl">минуты</div></div>'+
+      '<span>:</span>'+
+      '<div class="col"><input type="number" id="sS" min="0" max="59" value="0"><div class="lbl">секунды</div></div>';
+  }else{
+    box.innerHTML=
+      '<div class="col"><input type="number" id="sH" min="0" max="23" value="9"><div class="lbl">часы</div></div>'+
+      '<span>:</span>'+
+      '<div class="col"><input type="number" id="sM" min="0" max="59" value="0"><div class="lbl">минуты</div></div>';
+  }
+}
+
+function setupScheduler(){
+  renderSchedTime();
+  document.querySelectorAll('.sched-mode button').forEach(function(btn){
+    btn.onclick=function(){
+      document.querySelectorAll('.sched-mode button').forEach(function(b){b.classList.remove('on');});
+      btn.classList.add('on');
+      S.schedMode=btn.dataset.mode;
+      renderSchedTime();
+      updateSchedulerUI();
+    };
+  });
+  document.querySelectorAll('#schedActions button').forEach(function(btn){
+    btn.onclick=function(){
+      document.querySelectorAll('#schedActions button').forEach(function(b){b.classList.remove('on');});
+      btn.classList.add('on');
+      S.schedAction=btn.dataset.a;
+    };
+  });
+  updateSchedulerUI();
+  $('schedSubmit').onclick=function(){
+    if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');return;}
+    var h=cl(+$('sH').value||0,0,23),m=cl(+$('sM').value||0,0,59);
+    var msg=$('sMsg').value.trim();
+    if(S.schedMode==='timer'){
+      var s=cl(+$('sS').value||0,0,59);
+      var sec=h*3600+m*60+s;
+      if(sec<=0){toast('warn','Нулевой таймер','Укажите время больше нуля');return;}
+      sendCmd('timer:'+sec,msg).then(function(ok){if(ok)startCountdown(sec,msg);});
+    }else{
+      var time=pad2(h)+':'+pad2(m);
+      var alarms=JSON.parse(ls('cs_alarms','[]')||'[]');
+      alarms.push({id:Date.now(),time:time,action:S.schedAction,message:msg,enabled:true,days:['once']});
+      lset('cs_alarms',JSON.stringify(alarms));
+      S.alarms=alarms;
+      renderAlarms();
+      toast('','Будильник добавлен',time+' · '+CMD_RU[S.schedAction]);
+      $('sH').value='09';$('sM').value='00';$('sMsg').value='';
+    }
+  };
+}
+function updateSchedulerUI(){
+  $('schedSubmit').textContent=S.schedMode==='timer'?'Запустить таймер':'Добавить будильник';
+}
+
+function renderAlarms(){
+  var list=$('alarmList');
+  if(!list)return;
+  if(!S.alarms.length){
+    list.innerHTML='<div class="empty" style="padding:16px"><b>Нет будильников</b>Создайте первый через планировщик выше</div>';
+    return;
+  }
+  list.innerHTML=S.alarms.map(function(a){
+    var actName=CMD_RU[a.action]||a.action;
+    return '<div class="alarm-item '+(a.enabled?'':'off')+'" data-id="'+a.id+'">'+
+      '<div class="at">'+a.time+'</div>'+
+      '<div class="ai"><b>'+actName+'</b><span>'+(a.message||'без текста')+'</span></div>'+
+      '<div class="ac">'+
+        '<button class="btn sm '+(a.enabled?'pri':'')+'" data-a="toggle">'+(a.enabled?'Вкл':'Выкл')+'</button>'+
+        '<button class="btn sm dgr" data-a="del">Удалить</button>'+
+      '</div></div>';
+  }).join('');
+  list.querySelectorAll('.alarm-item').forEach(function(item){
+    var id=+item.getAttribute('data-id');
+    item.querySelector('[data-a="toggle"]').onclick=function(){
+      var a=S.alarms.filter(function(x){return x.id===id;})[0];
+      if(a){a.enabled=!a.enabled;lset('cs_alarms',JSON.stringify(S.alarms));renderAlarms();}
+    };
+    item.querySelector('[data-a="del"]').onclick=function(){
+      S.alarms=S.alarms.filter(function(x){return x.id!==id;});
+      lset('cs_alarms',JSON.stringify(S.alarms));
+      renderAlarms();
+      toast('warn','Будильник удалён','');
+    };
+  });
+}
+
+function checkAlarms(){
+  var now=new Date();
+  var cur=pad2(now.getHours())+':'+pad2(now.getMinutes());
+  if(cur===S.lastAlarmCheck)return;
+  S.lastAlarmCheck=cur;
+  var wd=String(now.getDay());
+  var fired=[];
+  S.alarms.forEach(function(a){
+    if(!a.enabled||a.time!==cur)return;
+    var days=new Set(a.days||['once']);
+    if(days.has('daily')||days.has('once')||days.has(wd)){
+      var actName=CMD_RU[a.action]||a.action;
+      toast('warn','Будильник сработал',a.time+' · '+actName);
+      logEv('cmd','Будильник сработал',a.time+' · '+actName+(a.message?(' · '+a.message):''));
+      sendCmd(a.action,a.message||null);
+      if(days.has('once'))fired.push(a);
+    }
+  });
+  if(fired.length){
+    S.alarms=S.alarms.filter(function(a){return fired.indexOf(a)<0;});
+    lset('cs_alarms',JSON.stringify(S.alarms));
+    if(S.page==='control')renderAlarms();
+  }
+}
+
 function boot(){
   S.url=location.origin;
   S.token=ls('cs_token',null)||null;
@@ -1001,9 +1226,11 @@ function boot(){
   S.pinned=loadJSON('cs_pinned',[]);
   S.hidden=loadJSON('cs_hidden',[]);
   S.events=loadJSON('cs_events',[]);
+  S.alarms=loadJSON('cs_alarms',[]);
   S.mainMetric=ls('cs_metric','cpu');if(!METRICS[S.mainMetric])S.mainMetric='cpu';
   S.page=ls('cs_page','overview');if(!TITLES[S.page])S.page='overview';
   safe(setupSettings);
+  safe(setupScheduler);
   codeInputs=Array.prototype.slice.call(document.querySelectorAll('#codeRow .cd'));
   codeInputs.forEach(function(inp,i){
     inp.addEventListener('input',function(){inp.value=inp.value.replace(/\D/g,'');inp.classList.remove('err');if(inp.value&&codeInputs[i+1])codeInputs[i+1].focus();if(codeInputs.every(function(x){return x.value;}))pairMsg('Код готов — нажмите «Привязать»','');});
@@ -1012,13 +1239,14 @@ function boot(){
   });
   safe(function(){
     document.querySelectorAll('#nav a').forEach(function(a){a.onclick=function(){go(a.getAttribute('data-p'));};});
+    document.querySelectorAll('.bottom-nav button').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-p'));};});
     $('burger').onclick=openSide;$('mscrim').onclick=closeSide;$('scrim').onclick=closeAll;
     document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closeAll;});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();closeSide();return;}if(e.target.matches('input,textarea,select'))return;if(e.key==='/'){e.preventDefault();if(S.page!=='processes')go('processes');setTimeout(function(){$('pSearch').focus();},60);}if(e.key==='r'||e.key==='к'){$('fab').click();}if(e.key==='p'||e.key==='з'){openPair();}var keys={'1':'overview','2':'processes','3':'analytics','4':'control','5':'devices','6':'events','7':'download'};if(keys[e.key])go(keys[e.key]);});
     document.addEventListener('click',function(e){var m=$('menu');if(m.classList.contains('on')&&!m.contains(e.target)&&!e.target.closest('#moreBtn')&&!e.target.closest('#wsBtn')&&!e.target.closest('#usrBtn'))m.classList.remove('on');});
     $('linkBtn').onclick=function(){if(S.token)doUnpair();else openPair();};
     $('wsBtn').onclick=function(){var items=[];if(!S.token)items.push({label:'Привязать устройство',fn:openPair});else{items.push({info:'Текущее: '+(S.host||'устройство')});S.devices.forEach(function(d){if(d.token===S.token)return;items.push({label:(d.online?'● ':'○ ')+d.hostname,fn:function(){S.token=d.token;S.host=d.hostname;S.stats=null;S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};lset('cs_token',d.token);logEv('link','Переключение устройства',d.hostname);renderAll();poll(true);}});});items.push('-');items.push({label:'Привязать ещё устройство',fn:openPair});items.push({label:'Список устройств',fn:function(){go('devices');}});items.push({label:'Отвязать текущее',danger:true,fn:doUnpair});}showMenu($('wsBtn'),items);};
-    $('usrBtn').onclick=function(){showMenu($('usrBtn'),[{info:'Гость · токен хранится в браузере'},{label:'Настройки интерфейса',fn:function(){openDrawer('custDrawer');}},{label:'Горячие клавиши',fn:function(){$('detTitle').textContent='Горячие клавиши';$('detBody').innerHTML=[['/','Поиск по процессам'],['1 … 7','Переход между разделами'],['R','Обновить сейчас'],['P','Привязать устройство'],['Esc','Закрыть панель']].map(function(k){return '<div class="tx-r"><span>'+esc(k[1])+'</span><b style="font-family:monospace">'+esc(k[0])+'</b></div>';}).join('');$('detFoot').innerHTML='';openDrawer('detDrawer');}},'-',{label:'Очистить локальные данные',danger:true,fn:function(){ask('Очистить локальные данные?','<div class="note">Будут удалены токен привязки, сохранённые виды, закреплённые и скрытые процессы, журнал и настройки оформления. Данные на сервере и агент не затрагиваются.</div>','Очистить',function(){var keys=['cs_token','cs_views','cs_pinned','cs_hidden','cs_events','cs_page','cs_metric'];keys.forEach(ldel);S.token=null;S.host=null;S.stats=null;S.views=[];S.pinned=[];S.hidden=[];S.events=[];S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};closeAll();badges();renderAll();setLive('off','нет привязки');toast('warn','Локальные данные очищены','Привяжите устройство заново');});}}]);};
+    $('usrBtn').onclick=function(){showMenu($('usrBtn'),[{info:'Гость · токен хранится в браузере'},{label:'Настройки интерфейса',fn:function(){openDrawer('custDrawer');}},{label:'Горячие клавиши',fn:function(){$('detTitle').textContent='Горячие клавиши';$('detBody').innerHTML=[['/','Поиск по процессам'],['1 … 7','Переход между разделами'],['R','Обновить сейчас'],['P','Привязать устройство'],['Esc','Закрыть панель']].map(function(k){return '<div class="tx-r"><span>'+esc(k[1])+'</span><b style="font-family:monospace">'+esc(k[0])+'</b></div>';}).join('');$('detFoot').innerHTML='';openDrawer('detDrawer');}},'-',{label:'Очистить локальные данные',danger:true,fn:function(){ask('Очистить локальные данные?','<div class="note">Будут удалены токен привязки, сохранённые виды, закреплённые и скрытые процессы, журнал, будильники и настройки оформления. Данные на сервере и агент не затрагиваются.</div>','Очистить',function(){var keys=['cs_token','cs_views','cs_pinned','cs_hidden','cs_events','cs_alarms','cs_page','cs_metric'];keys.forEach(ldel);S.token=null;S.host=null;S.stats=null;S.views=[];S.pinned=[];S.hidden=[];S.events=[];S.alarms=[];S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};closeAll();badges();renderAll();setLive('off','нет привязки');toast('warn','Локальные данные очищены','Привяжите устройство заново');});}}]);};
     $('moreBtn').onclick=function(){showMenu($('moreBtn'),[{label:'Выгрузить процессы CSV',fn:exportCsv},{label:'Выгрузить историю CSV',fn:exportHist},{label:'Обновить сейчас',fn:function(){$('fab').click();}},{label:'Вернуть скрытые процессы',fn:function(){if(!S.hidden.length){toast('info','Скрытых нет','Все процессы отображаются');return;}var bk=S.hidden.slice();S.hidden=[];lset('cs_hidden','[]');renderProcs();renderTop();toast('','Скрытые возвращены',bk.length+' процессов',function(){S.hidden=bk;lset('cs_hidden',JSON.stringify(bk));renderProcs();renderTop();});}},'-',{label:'Сбросить оформление',danger:true,fn:function(){$('custReset').click();}}]);};
     $('custBtn').onclick=function(){openDrawer('custDrawer');};
     $('pollBtn').onclick=function(){S.polling=!S.polling;lset('cs_poll',S.polling?'1':'0');$('tgPoll').classList.toggle('on',S.polling);renderChrome();toast('info',S.polling?'Автообновление включено':'Автообновление на паузе',S.polling?'Опрос каждые 5 секунд':'Нажмите «Обновить сейчас» вручную');if(S.polling)poll(true);};
@@ -1040,11 +1268,8 @@ function boot(){
     $('bulkHide').onclick=function(){var keys=S.sel.slice();keys.forEach(function(k){if(S.hidden.indexOf(k)<0)S.hidden.push(k);});lset('cs_hidden',JSON.stringify(S.hidden));S.sel=[];renderProcs();renderTop();toast('warn','Скрыто',keys.length+' процессов',function(){keys.forEach(function(k){var i=S.hidden.indexOf(k);if(i>-1)S.hidden.splice(i,1);});lset('cs_hidden',JSON.stringify(S.hidden));renderProcs();renderTop();});};
     $('saveView').onclick=function(){var v={name:'Вид '+(S.views.length+1),q:S.query,f:S.filter,k:S.sortK,d:S.sortD};S.views.push(v);lset('cs_views',JSON.stringify(S.views));renderViews();toast('','Вид сохранён',v.name,function(){var i=S.views.indexOf(v);if(i>-1)S.views.splice(i,1);lset('cs_views',JSON.stringify(S.views));renderViews();});};
     $('pCsv').onclick=exportCsv;
-    $('cmdGrid').querySelectorAll('[data-cmd]').forEach(function(b){b.onclick=function(){askCmd(b.getAttribute('data-cmd'));};});
-    $('cmdMsgBtn').onclick=function(){var t=$('cmdMsg').value.trim();if(!t){toast('warn','Пустое сообщение','Введите текст для агента');$('cmdMsg').focus();return;}sendCmd('custom',t).then(function(ok){if(ok)$('cmdMsg').value='';});};
-    $('timerBtn').onclick=function(){openDrawer('timerDrawer');};
-    $('tPresets').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;var m=+c.getAttribute('data-min');$('tH').value=Math.floor(m/60);$('tM').value=m%60;$('tS').value=0;$('tPresets').querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});c.classList.add('on');});
-    $('timerGo').onclick=function(){var sec=cl(+$('tH').value||0,0,23)*3600+cl(+$('tM').value||0,0,59)*60+cl(+$('tS').value||0,0,59);if(sec<=0){toast('warn','Нулевой таймер','Укажите время больше нуля');return;}closeAll();sendCmd('timer:'+sec).then(function(ok){if(ok)startCountdown(sec);});};
+    $('cmdGrid').querySelectorAll('[data-cmd]').forEach(function(b){b.onclick=function(){var cmd=b.getAttribute('data-cmd');if(cmd==='notify'){var msg=$('cmdMsg').value.trim();if(!msg){toast('warn','Пустое сообщение','Введите текст');return;}askCmd(cmd,msg);}else askCmd(cmd);};});
+    $('cmdMsgBtn').onclick=function(){var t=$('cmdMsg').value.trim();if(!t){toast('warn','Пустое сообщение','Введите текст для агента');$('cmdMsg').focus();return;}sendCmd('notify',t).then(function(ok){if(ok)$('cmdMsg').value='';});};
     $('devRefresh').onclick=function(){if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');openPair();return;}loadDevices().then(function(){toast('info','Список обновлён',S.devices.length+' привязок');});};
     $('devAdd').onclick=openPair;
     $('eSearch').addEventListener('input',function(e){S.evQuery=e.target.value.trim();renderEvents();});
@@ -1057,6 +1282,8 @@ function boot(){
     $('dlOpen').onclick=openDlInBrowser;
     $('dlCopy').onclick=copyDlUrl;
     $('dlPair').onclick=openPair;
+    $('modeToggleDesk').onclick=toggleMode;
+    $('modeToggleMob').onclick=toggleMode;
     window.addEventListener('resize',function(){safe(renderAll);});
     if(window.ResizeObserver){try{new ResizeObserver(function(){if(S.page==='overview')drawMain();}).observe(cv.parentElement);}catch(e){}}
     document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.token)poll(true);});
@@ -1070,6 +1297,7 @@ function boot(){
   if(S.token){poll(true);loadDevices();}
   setInterval(function(){poll(false);},POLL_MS);
   setInterval(function(){if(S.token&&(S.page==='devices'||S.devices.length))loadDevices();},DEV_MS);
+  setInterval(checkAlarms,1000);
   if(S.page==='download')loadDlInfo();
   setTimeout(function(){if(S.token)toast('info','Автообновление 5 сек','Опрашиваем сервер');else toast('info','Привяжите устройство','Панель показывает только реальные данные агента');},700);
 }
