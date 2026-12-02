@@ -325,7 +325,7 @@ tbody tr:last-child td{border-bottom:none}
 .ev-t{font-size:11px;color:var(--dim);white-space:nowrap}
 .ev button{background:none;border:none;color:var(--dim);font-size:11px;padding:4px 7px;border-radius:6px;min-height:36px;min-width:36px}
 .ev button:hover{background:#232323;color:var(--ink)}
-.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--gap)}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--gap)}
 .acard{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:var(--pad)}
 .acard h3{font-size:13px;font-weight:600;margin-bottom:3px}
 .acard .s{font-size:11.5px;color:var(--mute);margin-bottom:14px}
@@ -563,6 +563,7 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 <a class="on" data-p="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Обзор</span></a>
 <a data-p="processes"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg><span>Процессы</span></a>
 <a data-p="analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Аналитика</span></a>
+<a data-p="statistics"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg><span>Статистика</span></a>
 <a data-p="control"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="3"/><path d="M7 12h3M8.5 10.5v3M16 11.5h.01M18.5 14h.01"/></svg><span>Управление</span></a>
 <a data-p="devices"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M5 18h8"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></svg><span>Устройства</span><em class="nbadge hide" id="devBadge">0</em></a>
 <a data-p="events"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Журнал</span><em class="nbadge hide" id="evBadge">0</em></a>
@@ -578,10 +579,10 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 <div class="sc-meta"><i id="scDot"></i><span id="scState">агент не привязан</span></div>
 </div>
 <div class="upd">
-<div class="tag">ВЕРСИЯ 2.7.3</div>
+<div class="tag">ВЕРСИЯ 2.7.5</div>
 <b>Что нового</b>
-<p>Обновление метрик каждую секунду, выбор устройств, мгновенная отвязка.</p>
-<button id="updBtn">Открыть управление</button>
+<p>Статистика за день/неделю/месяц, пиковые значения, топ нагрузок.</p>
+<button id="updBtn">Открыть статистику</button>
 </div>
 <div class="side-links">
 <button id="helpBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>Как подключить</span></button>
@@ -701,10 +702,90 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 <div class="acard"><h3>Сеть</h3><div class="s">приём и отдача, Мбит/с</div><div class="big" id="anNetV">—<u>Мбит/с ↓</u></div><div class="cwrap2"><canvas id="cvNet"></canvas><div class="chart-empty" id="anNetEmpty"></div></div><div class="legend"><span><i style="background:var(--m-rx)"></i>Приём</span><span><i style="background:var(--m-tx)"></i>Отдача</span></div></div>
 <div class="acard"><h3>Накопитель</h3><div class="s">данные последнего среза</div><div class="big" id="anDiskV">—</div><div class="hbars" id="diskBars"></div></div>
 <div class="acard" style="grid-column:1/-1"><h3>Что передаёт агент</h3><div class="s">честный состав полезной нагрузки</div>
-<div class="note">Агент v2.7.3 отправляет на <b>POST /api/stats</b> каждую секунду: <b>cpu</b> (общая загрузка, %), <b>ram</b> (total / used, байты),
+<div class="note">Агент v2.7.5 отправляет на <b>POST /api/stats</b> каждую секунду: <b>cpu</b> (общая загрузка, %), <b>ram</b> (total / used, байты),
 <b>disk</b> (total / used / free первого накопителя, байты), <b>network</b> (rxSpeed / txSpeed, байт/с и суммарные счётчики),
-<b>processes</b> — топ-20 по нагрузке (name, pid, cpu, ram, status, suspicious), а также <b>hostname, os, arch, timestamp</b>.
+<b>processes</b> — топ-25 по нагрузке (name, pid, cpu, ram, status, suspicious), а также <b>hostname, os, arch, timestamp</b>.
 Системные процессы Windows исключены.</div></div>
+</div>
+</section>
+<section class="page" id="p-statistics">
+<div class="tools">
+<div class="chips" id="statPeriod">
+<button class="chip on" data-p="day">День</button>
+<button class="chip" data-p="week">Неделя</button>
+<button class="chip" data-p="month">Месяц</button>
+<button class="chip" data-p="all">Всё время</button>
+</div>
+<button class="btn sm" id="statRefresh">↻ Обновить</button>
+</div>
+<div class="agrid" id="peakCards">
+<div class="acard">
+<h3>Пик CPU</h3>
+<div class="s" id="peakCpuTime">—</div>
+<div class="big" id="peakCpuV">—<u>%</u></div>
+<div class="tx-r" style="margin-top:8px"><span>Процесс:</span><b id="peakCpuProc">—</b></div>
+</div>
+<div class="acard">
+<h3>Пик ОЗУ</h3>
+<div class="s" id="peakRamTime">—</div>
+<div class="big" id="peakRamV">—<u>ГБ</u></div>
+<div class="tx-r" style="margin-top:8px"><span>Процесс:</span><b id="peakRamProc">—</b></div>
+</div>
+<div class="acard">
+<h3>Пик Диска</h3>
+<div class="s" id="peakDiskTime">—</div>
+<div class="big" id="peakDiskV">—<u>ГБ</u></div>
+<div class="tx-r" style="margin-top:8px"><span>Использовано:</span><b id="peakDiskProc">—</b></div>
+</div>
+<div class="acard">
+<h3>Пик Сети</h3>
+<div class="s" id="peakNetTime">—</div>
+<div class="big" id="peakNetV">—<u>Мбит/с</u></div>
+<div class="tx-r" style="margin-top:8px"><span>Приём:</span><b id="peakNetRx">—</b></div>
+<div class="tx-r"><span>Отдача:</span><b id="peakNetTx">—</b></div>
+</div>
+</div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>Активность по часам</h3>
+<div class="s" id="statActivitySub">Средняя нагрузка за выбранный период</div>
+<div class="cwrap2" style="height:220px;margin-top:12px">
+<canvas id="cvActivity"></canvas>
+<div class="chart-empty" id="activityEmpty"></div>
+</div>
+<div class="legend" style="margin-top:12px">
+<span><i style="background:var(--m-cpu)"></i>CPU</span>
+<span><i style="background:var(--m-ram)"></i>ОЗУ</span>
+</div>
+</div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>Топ нагрузок</h3>
+<div class="s" id="statTopSub">Самые ресурсоёмкие процессы за период</div>
+<div style="margin-top:14px">
+<div class="chips" id="topMetric" style="margin-bottom:12px">
+<button class="chip on" data-m="cpu">По CPU</button>
+<button class="chip" data-m="ram">По ОЗУ</button>
+</div>
+<div id="topProcesses"></div>
+</div>
+</div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>Статистика по дням</h3>
+<div class="s" id="statDailySub">Средние и пиковые значения за каждый день</div>
+<div class="tbl-wrap" style="margin-top:14px">
+<table>
+<thead>
+<tr>
+<th>Дата</th>
+<th>Средний CPU</th>
+<th>Пик CPU</th>
+<th>Средняя ОЗУ</th>
+<th>Пик ОЗУ</th>
+<th>Топ процесс</th>
+</tr>
+</thead>
+<tbody id="dailyStats"></tbody>
+</table>
+</div>
 </div>
 </section>
 <section class="page" id="p-control">
@@ -898,7 +979,10 @@ chartType:'area',grid:true,axis:true,seconds:true,sound:false,
 timerEnd:0,errStreak:0,devBusy:false,
 dlInfo:null,schedMode:'timer',schedAction:'ping',
 lastAlarmCheck:'',
-lastCmdTime:0
+lastCmdTime:0,
+statPeriod:'day',
+topMetric:'cpu',
+statData:null
 };
 var METRICS={
 cpu:{label:'ЦП',unit:'%',color:'#e4e4e7',fixed:100,dec:1,get:function(s){return num(s.cpu);}},
@@ -911,8 +995,9 @@ var MON=['января','февраля','марта','апреля','мая','�
 var WDS=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 var TITLES={
 overview:['Обзор','Данные поступают напрямую с агента'],
-processes:['Процессы','Топ-20 процессов из последнего среза агента'],
+processes:['Процессы','Топ-25 процессов из последнего среза агента'],
 analytics:['Аналитика','История срезов, накопленная в этой сессии'],
+statistics:['Статистика','Пиковые значения и активность за период'],
 control:['Управление','Команды уходят агенту через очередь сервера'],
 devices:['Устройства','Выберите одно устройство для работы'],
 events:['Журнал','Реальные события этой сессии'],
@@ -984,9 +1069,6 @@ status:p.status||'unknown'
 warnings:Array.isArray(j.warnings)?j.warnings:[]
 };
 }
-// ============================================================
-// ПЕРЕКЛЮЧЕНИЕ НА ОДНО УСТРОЙСТВО (с очисткой статистики)
-// ============================================================
 function switchToDevice(token){
 if(S.selectedDevice===token)return;
 var dev=S.devices.filter(function(d){return d.token===token;})[0];
@@ -1056,7 +1138,6 @@ lastSeen:num(d.lastSeen),online:!!d.online,hasStats:!!d.hasStats,
 ip:d.ip||'—',browser:d.browser||'—',clientOs:d.clientOs||'—',
 device:d.device||'ПК',city:d.city||'—'};
 }):[];
-// Лимит 10 устройств
 if(newDevices.length>MAX_DEVICES){
 newDevices=newDevices.slice(0,MAX_DEVICES);
 }
@@ -1153,7 +1234,7 @@ function startCountdown(sec,msg){S.timerEnd=Date.now()+sec*1000;if(cdTimer)clear
 function linkCardHTML(title,text){return '<div class="link-card"><div class="link-ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg></div><h2>'+esc(title)+'</h2><p>'+text+'</p><div class="link-acts"><button class="btn pri" data-act="pair">Привязать устройство</button></div><div class="link-steps"><span class="lstep"><b>1</b>Запустите агент на ПК</span><span class="lstep"><b>2</b>Возьмите код в трее</span><span class="lstep"><b>3</b>Введите 6 цифр</span></div></div>';}
 function bindLinkCard(root){root.querySelectorAll('[data-act="pair"]').forEach(function(b){b.onclick=openPair;});}
 function emptyBlock(title,text,withBtn){return '<div class="empty"><b>'+esc(title)+'</b>'+esc(text)+(withBtn?'<br><button class="btn pri sm" data-act="pair">Привязать устройство</button>':'')+'</div>';}
-function renderAll(){safe(renderChrome);if(S.page==='overview')safe(renderOverview);if(S.page==='processes')safe(renderProcs);if(S.page==='analytics')safe(renderAnalytics);if(S.page==='control')safe(renderControl);if(S.page==='devices')safe(renderDevices);if(S.page==='events')safe(renderEvents);}
+function renderAll(){safe(renderChrome);if(S.page==='overview')safe(renderOverview);if(S.page==='processes')safe(renderProcs);if(S.page==='analytics')safe(renderAnalytics);if(S.page==='statistics')safe(renderStatistics);if(S.page==='control')safe(renderControl);if(S.page==='devices')safe(renderDevices);if(S.page==='events')safe(renderEvents);}
 function renderChrome(){
 var linked=!!S.token;
 $('wsDot').className='ws-dot'+(linked?(S.online?' on':' off'):'');
@@ -1207,6 +1288,179 @@ function renderViews(){var v=$('views');v.innerHTML='';if(!S.views.length){v.inn
 function openProc(key){var s=S.stats;if(!s)return;var p=s.processes.filter(function(x){return x.key===key;})[0];if(!p){toast('warn','Процесс не найден','Он мог завершиться к следующему срезу');return;}var share=s.ram.total?p.ram/s.ram.total*100:0;$('detTitle').textContent=p.name;$('detBody').innerHTML='<div class="dm"><div class="b"><div class="l">ЦП</div><div class="v">'+nf(p.cpu,1)+'%</div></div><div class="b"><div class="l">ОЗУ</div><div class="v">'+bytes(p.ram,2)+'</div></div></div><div class="sec-t">Сведения из среза</div><div class="tx-r"><span>PID</span><b>'+esc(p.pid)+'</b></div><div class="tx-r"><span>Доля ОЗУ системы</span><b>'+nf(share,2)+'%</b></div><div class="tx-r"><span>Статус</span>'+procStatus(p)+'</div><div class="tx-r"><span>Устройство</span><b>'+esc(s.hostname)+'</b></div><div class="tx-r"><span>Срез получен</span><b>'+hhmmss(s.timestamp)+'</b></div>'+(p.suspicious?'<div class="note" style="margin-top:12px;border-left-color:var(--down)"><b>Помечен агентом как подозрительный.</b></div>':'');$('detFoot').innerHTML='';var pin=document.createElement('button');pin.className='btn full';pin.textContent=S.pinned.indexOf(p.key)>-1?'Открепить':'Закрепить';pin.onclick=function(){var i=S.pinned.indexOf(p.key);if(i>-1)S.pinned.splice(i,1);else S.pinned.unshift(p.key);lset('cs_pinned',JSON.stringify(S.pinned));renderProcs();closeAll();toast('info',i>-1?'Откреплено':'Закреплено',p.name);};var hide=document.createElement('button');hide.className='btn dgr full';hide.textContent='Скрыть';hide.onclick=function(){S.hidden.push(p.key);lset('cs_hidden',JSON.stringify(S.hidden));renderProcs();renderTop();closeAll();toast('warn','Процесс скрыт',p.name,function(){var i=S.hidden.indexOf(p.key);if(i>-1)S.hidden.splice(i,1);lset('cs_hidden',JSON.stringify(S.hidden));renderProcs();renderTop();});};var cp=document.createElement('button');cp.className='btn full';cp.textContent='Копировать';cp.onclick=function(){copy(p.name+' · PID '+p.pid+' · ЦП '+nf(p.cpu,1)+'% · ОЗУ '+bytes(p.ram,2),p.name);};$('detFoot').appendChild(pin);$('detFoot').appendChild(hide);$('detFoot').appendChild(cp);openDrawer('detDrawer');}
 function renderAnalytics(){var s=S.stats,h=S.hist;$('anCpuV').innerHTML=(s?nf(METRICS.cpu.get(s),1):'—')+'<u>%</u>';$('anRamV').innerHTML=(s?nf(METRICS.ram.get(s),1):'—')+'<u>%</u>';$('anNetV').innerHTML=(s?nf(METRICS.rx.get(s),2):'—')+'<u>Мбит/с ↓</u>';$('anCpuSub').textContent=h.cpu.length?('история · '+h.cpu.length+' '+plural(h.cpu.length,'срез','среза','срезов')):'история срезов';$('anRamSub').textContent=s?(bytes(s.ram.used,1)+' из '+bytes(s.ram.total,0)):'история срезов';var et=S.token?'Ожидание данных агента':'Привяжите устройство';var es=S.token?'График появится после второго среза.':'История строится только из реальных данных.';drawSeries('cvCpu','anCpuEmpty',[{data:h.cpu,color:METRICS.cpu.color}],{axis:true,grid:true,type:'area',fixed:100,emptyTitle:et,emptySub:es,spin:!!(S.token&&!s)});drawSeries('cvRam','anRamEmpty',[{data:h.ram,color:METRICS.ram.color}],{axis:true,grid:true,type:'area',fixed:100,emptyTitle:et,emptySub:es,spin:!!(S.token&&!s)});drawSeries('cvNet','anNetEmpty',[{data:h.rx,color:METRICS.rx.color},{data:h.tx,color:METRICS.tx.color}],{axis:true,grid:true,type:'line',fixed:null,emptyTitle:et,emptySub:es,spin:!!(S.token&&!s)});$('anDiskV').textContent=s?bytes(s.disk.used,1):'—';var db=$('diskBars');if(!s||!s.disk.total){db.innerHTML='<div class="empty" style="padding:20px 0">'+(S.token?'Агент ещё не прислал данные накопителя.':'Привяжите устройство, чтобы увидеть накопитель.')+'</div>';}else{var used=s.disk.used,free=s.disk.free||Math.max(0,s.disk.total-used),total=s.disk.total;db.innerHTML=[{n:'Занято',v:used,c:'var(--m-disk)'},{n:'Свободно',v:free,c:'#3f3f46'}].map(function(d){return '<div class="hb"><div class="t"><b>'+d.n+'</b><span>'+bytes(d.v,2)+' · '+nf(d.v/total*100,1)+'%</span></div><div class="track"><i style="width:'+cl(d.v/total*100,0,100)+'%;background:'+d.c+'"></i></div></div>';}).join('')+'<div class="hb"><div class="t"><b>Всего</b><span>'+bytes(total,2)+'</span></div><div class="track"><i style="width:100%;background:#2e2e2e"></i></div></div>';}
 }
+
+// ============================================================
+// СТАТИСТИКА
+// ============================================================
+function loadStatistics(){
+if(!S.token){
+$('peakCpuV').innerHTML='—<u>%</u>';
+$('peakRamV').innerHTML='—<u>ГБ</u>';
+$('peakDiskV').innerHTML='—<u>ГБ</u>';
+$('peakNetV').innerHTML='—<u>Мбит/с</u>';
+chartEmpty('activityEmpty','Нет привязки','Привяжите устройство для просмотра статистики');
+$('topProcesses').innerHTML='<div class="empty" style="padding:20px"><b>Нет данных</b></div>';
+$('dailyStats').innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--dim)">Нет данных</td></tr>';
+return;
+}
+api('/api/history?period='+S.statPeriod,{tokenOverride:S.token})
+.then(function(data){
+S.statData=data;
+renderStatistics(data);
+})
+.catch(function(e){
+toast('err','Ошибка загрузки статистики',e.message||'');
+chartEmpty('activityEmpty','Ошибка','Не удалось загрузить данные с сервера');
+});
+}
+
+function renderStatistics(data){
+if(!data){return;}
+var peaks=data.peaks||{};
+
+$('peakCpuV').innerHTML=nf(peaks.cpu&&peaks.cpu.value?peaks.cpu.value:0,1)+'<u>%</u>';
+$('peakCpuProc').textContent=(peaks.cpu&&peaks.cpu.process)||'—';
+$('peakCpuTime').textContent=peaks.cpu&&peaks.cpu.time?timeAgo(new Date(peaks.cpu.time).getTime()):'—';
+
+$('peakRamV').innerHTML=bytes(peaks.ram&&peaks.ram.value?peaks.ram.value:0,1)+'<u>ГБ</u>';
+$('peakRamProc').textContent=(peaks.ram&&peaks.ram.process)||'—';
+$('peakRamTime').textContent=peaks.ram&&peaks.ram.time?timeAgo(new Date(peaks.ram.time).getTime()):'—';
+
+$('peakDiskV').innerHTML=bytes(peaks.disk&&peaks.disk.value?peaks.disk.value:0,1)+'<u>ГБ</u>';
+$('peakDiskProc').textContent=(peaks.disk&&peaks.disk.process)||'—';
+$('peakDiskTime').textContent=peaks.disk&&peaks.disk.time?timeAgo(new Date(peaks.disk.time).getTime()):'—';
+
+var netMax=peaks.network?Math.max(peaks.network.rx||0,peaks.network.tx||0):0;
+$('peakNetV').innerHTML=nf(netMax*8/1048576,2)+'<u>Мбит/с</u>';
+$('peakNetRx').textContent=peaks.network?nf((peaks.network.rx||0)*8/1048576,2)+' Мбит/с':'—';
+$('peakNetTx').textContent=peaks.network?nf((peaks.network.tx||0)*8/1048576,2)+' Мбит/с':'—';
+$('peakNetTime').textContent=peaks.network&&peaks.network.time?timeAgo(new Date(peaks.network.time).getTime()):'—';
+
+renderActivityChart(data.hourly||{});
+renderTopProcesses(data.hourly||{});
+renderDailyStats(data.daily||{});
+}
+
+function renderActivityChart(hourly){
+var keys=Object.keys(hourly).sort();
+if(keys.length===0){
+chartEmpty('activityEmpty','Нет данных','Статистика появится после сбора данных за период');
+return;
+}
+hideEmpty('activityEmpty');
+
+var cpuData=keys.map(function(k){return hourly[k].avgCpu||0;});
+var ramData=keys.map(function(k){return (hourly[k].avgRam||0)/1073741824;});
+
+var cv=$('cvActivity');
+var c=setupCanvas(cv);
+if(!c)return;
+
+var ctx=c.ctx,w=c.w,h=c.h;
+var L=40,R=10,T=10,B=30;
+var gw=w-L-R,gh=h-T-B;
+var n=keys.length;
+
+ctx.clearRect(0,0,w,h);
+
+ctx.strokeStyle='#1f1f1f';
+ctx.lineWidth=1;
+for(var i=0;i<=4;i++){
+var y=T+gh*i/4;
+ctx.beginPath();
+ctx.moveTo(L,y);
+ctx.lineTo(w-R,y);
+ctx.stroke();
+}
+
+var maxCpu=Math.max.apply(null,cpuData)||100;
+ctx.beginPath();
+ctx.strokeStyle='#e4e4e7';
+ctx.lineWidth=2;
+for(var i=0;i<n;i++){
+var x=L+(n===1?gw/2:gw*i/(n-1));
+var y=T+gh*(1-cpuData[i]/maxCpu);
+if(i===0)ctx.moveTo(x,y);
+else ctx.lineTo(x,y);
+}
+ctx.stroke();
+
+var maxRam=Math.max.apply(null,ramData)||16;
+ctx.beginPath();
+ctx.strokeStyle='#a1a1aa';
+ctx.lineWidth=2;
+ctx.setLineDash([5,3]);
+for(var i=0;i<n;i++){
+var x=L+(n===1?gw/2:gw*i/(n-1));
+var y=T+gh*(1-ramData[i]/maxRam);
+if(i===0)ctx.moveTo(x,y);
+else ctx.lineTo(x,y);
+}
+ctx.stroke();
+ctx.setLineDash([]);
+
+ctx.fillStyle='#52525b';
+ctx.font='10px Inter, sans-serif';
+ctx.textAlign='center';
+var step=Math.max(1,Math.floor(n/6));
+for(var i=0;i<n;i+=step){
+var x=L+(n===1?gw/2:gw*i/(n-1));
+var time=keys[i].split(' ')[1]+':00';
+ctx.fillText(time,x,h-10);
+}
+}
+
+function renderTopProcesses(hourly){
+var keys=Object.keys(hourly).sort();
+var allProcs={};
+
+keys.forEach(function(k){
+var h=hourly[k];
+if(h.topCpuProc&&h.topCpuProc!=='—'){
+if(!allProcs[h.topCpuProc])allProcs[h.topCpuProc]={cpu:0,ram:0,count:0};
+allProcs[h.topCpuProc].cpu+=h.maxCpu||0;
+allProcs[h.topCpuProc].count++;
+}
+if(h.topRamProc&&h.topRamProc!=='—'){
+if(!allProcs[h.topRamProc])allProcs[h.topRamProc]={cpu:0,ram:0,count:0};
+allProcs[h.topRamProc].ram+=h.maxRam||0;
+}
+});
+
+var procs=Object.keys(allProcs).map(function(name){
+return{
+name:name,
+cpu:allProcs[name].cpu/(allProcs[name].count||1),
+ram:allProcs[name].ram/(allProcs[name].count||1)
+};
+});
+
+procs.sort(function(a,b){return S.topMetric==='cpu'?b.cpu-a.cpu:b.ram-a.ram;});
+procs=procs.slice(0,10);
+
+var html=procs.map(function(p,i){
+var val=S.topMetric==='cpu'?nf(p.cpu,1)+'%':bytes(p.ram,1);
+var max=S.topMetric==='cpu'?100:Math.max.apply(null,procs.map(function(x){return x.ram;}));
+var width=cl((S.topMetric==='cpu'?p.cpu:p.ram)/max*100,5,100);
+return '<div class="tp-row"><span class="tp-rank">'+pad2(i+1)+'</span><span class="pico">'+esc(p.name[0].toUpperCase())+'</span><div class="tp-main"><div class="tp-n"><b>'+esc(p.name)+'</b></div><div class="tp-bar"><i style="width:'+width+'%;background:'+(S.topMetric==='cpu'?'var(--m-cpu)':'var(--m-ram)')+'"></i></div></div><div class="tp-val"><b>'+val+'</b><span>'+(S.topMetric==='cpu'?'CPU':'ОЗУ')+'</span></div></div>';
+}).join('');
+
+$('topProcesses').innerHTML=html||'<div class="empty" style="padding:20px"><b>Нет данных</b></div>';
+}
+
+function renderDailyStats(daily){
+var keys=Object.keys(daily).sort().reverse();
+var html=keys.map(function(k){
+var d=daily[k];
+if(!d)return '';
+var date=new Date(k+'T00:00:00');
+var dateStr=date.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
+return '<tr><td><b>'+dateStr+'</b></td><td>'+nf(d.avgCpu,1)+'%</td><td>'+nf(d.maxCpu,1)+'%</td><td>'+bytes(d.avgRam,1)+'</td><td>'+bytes(d.maxRam,1)+'</td><td>'+esc(d.peakCpuProc||'—')+'</td></tr>';
+}).join('');
+
+$('dailyStats').innerHTML=html||'<tr><td colspan="6" style="text-align:center;color:var(--dim)">Нет данных</td></tr>';
+}
+
 function renderControl(){
 var box=$('ctlLink');
 if(!S.token){box.innerHTML=linkCardHTML('Привяжите устройство','Команды отправляются только на привязанный компьютер. После привязки здесь появятся все кнопки управления.');bindLinkCard(box);}
@@ -1216,9 +1470,6 @@ $('cmdGrid').querySelectorAll('[data-cmd]').forEach(function(b){b.disabled=dis;}
 $('schedSubmit').disabled=dis;
 renderAlarms();
 }
-// ============================================================
-// РЕНДЕР УСТРОЙСТВ (одиночный выбор, без токена, с анимацией)
-// ============================================================
 function renderDevices(){
 var g=$('devGrid');
 if(!S.token){
@@ -1349,7 +1600,7 @@ function renderDownload(){if(!S.dlInfo)loadDlInfo();}
 function renderEvents(){var list=S.events.filter(function(e){if(S.evFilter!=='all'&&e.type!==S.evFilter)return false;if(S.evQuery){var q=S.evQuery.toLowerCase();return (e.title+' '+e.text).toLowerCase().indexOf(q)>-1;}return true;});var box=$('evList');if(!list.length){box.innerHTML='<div class="empty"><b>Журнал пуст</b>Здесь появятся реальные события: привязка, отправка команд, загрузки, ошибки связи.</div>';return;}box.innerHTML=list.map(function(e,i){return '<div class="ev '+(e.read?'':'unread')+'" data-i="'+i+'"><span class="ev-i">'+evIcon(e.type)+'</span><div class="ev-b"><b>'+esc(e.title)+'</b><p>'+esc(e.text)+'</p></div><span class="ev-t">'+hhmmss(e.ts)+'</span><button data-a="r">'+(e.read?'Непрочитано':'Прочитано')+'</button><button data-a="d" aria-label="Удалить">x</button></div>';}).join('');box.querySelectorAll('.ev').forEach(function(row){var e=list[+row.getAttribute('data-i')];row.onclick=function(ev){if(ev.target.tagName==='BUTTON')return;openEvent(e);};row.querySelector('[data-a="r"]').onclick=function(ev){ev.stopPropagation();e.read=!e.read;persistEvents();renderEvents();badges();};row.querySelector('[data-a="d"]').onclick=function(ev){ev.stopPropagation();var i=S.events.indexOf(e);if(i<0)return;S.events.splice(i,1);persistEvents();renderEvents();badges();toast('warn','Событие удалено',e.title,function(){S.events.splice(i,0,e);persistEvents();renderEvents();badges();});};});}
 function persistEvents(){lset('cs_events',JSON.stringify(S.events.slice(0,120)));}
 function openEvent(e){$('detTitle').textContent=e.title;$('detBody').innerHTML='<div class="sec-t">Событие</div><div class="tx-r"><span>Тип</span><b>'+({link:'Привязка',cmd:'Команда',dl:'Загрузка',err:'Ошибка',info:'Информация'}[e.type]||e.type)+'</b></div><div class="tx-r"><span>Время</span><b>'+new Date(e.ts).toLocaleString('ru-RU')+'</b></div><div class="tx-r"><span>Устройство</span><b>'+esc(S.host||'—')+'</b></div><div class="sec-t">Подробности</div><div class="note">'+esc(e.text||'Без дополнительных сведений')+'</div>';$('detFoot').innerHTML='';var b=document.createElement('button');b.className='btn full';b.textContent=e.read?'Отметить непрочитанным':'Отметить прочитанным';b.onclick=function(){e.read=!e.read;persistEvents();renderEvents();badges();closeAll();};var c=document.createElement('button');c.className='btn full';c.textContent='Копировать';c.onclick=function(){copy(e.title+'\n'+e.text+'\n'+new Date(e.ts).toLocaleString('ru-RU'),'Событие');};$('detFoot').appendChild(b);$('detFoot').appendChild(c);openDrawer('detDrawer');}
-function go(p){S.page=p;lset('cs_page',p);document.querySelectorAll('.page').forEach(function(s){s.classList.remove('on');});var el=$('p-'+p);if(el)el.classList.add('on');document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-p')===p);});document.querySelectorAll('.bottom-nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===p);});var t=TITLES[p]||['',''];if(p==='overview'){var h=new Date().getHours();$('pgTitle').textContent=h<5?'Доброй ночи':(h<12?'Доброе утро':(h<18?'Добрый день':'Добрый вечер'));}else $('pgTitle').textContent=t[0];$('pgSub').textContent=t[1];$('mainScroll').scrollTop=0;renderAll();if(p==='download')loadDlInfo();closeSide();}
+function go(p){S.page=p;lset('cs_page',p);document.querySelectorAll('.page').forEach(function(s){s.classList.remove('on');});var el=$('p-'+p);if(el)el.classList.add('on');document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-p')===p);});document.querySelectorAll('.bottom-nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===p);});var t=TITLES[p]||['',''];if(p==='overview'){var h=new Date().getHours();$('pgTitle').textContent=h<5?'Доброй ночи':(h<12?'Доброе утро':(h<18?'Добрый день':'Добрый вечер'));}else $('pgTitle').textContent=t[0];$('pgSub').textContent=t[1];$('mainScroll').scrollTop=0;renderAll();if(p==='download')loadDlInfo();if(p==='statistics')loadStatistics();closeSide();}
 function openSide(){$('side').classList.add('open');$('mscrim').classList.add('on');}
 function closeSide(){$('side').classList.remove('open');$('mscrim').classList.remove('on');}
 function tickClock(){var n=new Date(),hm=pad2(n.getHours())+':'+pad2(n.getMinutes());$('scHM').textContent=hm;$('scS').textContent=':'+pad2(n.getSeconds());$('scS').style.display=S.seconds?'':'none';$('mClock').textContent=hm;$('scDate').textContent=WDS[n.getDay()]+', '+n.getDate()+' '+MON[n.getMonth()];if(S.token&&S.lastOk)$('liveTxt').textContent=S.online?('обновлено '+ago(S.lastOk)):$('liveTxt').textContent;if(S.token&&S.stats){var fresh=Date.now()-S.lastOk<15000;if(S.online!==fresh){S.online=fresh;renderChrome();}}}
@@ -1507,7 +1758,7 @@ document.querySelectorAll('#nav a').forEach(function(a){a.onclick=function(){go(
 document.querySelectorAll('.bottom-nav button').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-p'));};});
 $('burger').onclick=openSide;$('mscrim').onclick=closeSide;$('scrim').onclick=closeAll;
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closeAll;});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();closeSide();return;}if(e.target.matches('input,textarea,select'))return;if(e.key==='/'){e.preventDefault();if(S.page!=='processes')go('processes');setTimeout(function(){$('pSearch').focus();},60);}if(e.key==='r'||e.key==='к'){$('fab').click();}if(e.key==='p'||e.key==='з'){openPair();}var keys={'1':'overview','2':'processes','3':'analytics','4':'control','5':'devices','6':'events','7':'download'};if(keys[e.key])go(keys[e.key]);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();closeSide();return;}if(e.target.matches('input,textarea,select'))return;if(e.key==='/'){e.preventDefault();if(S.page!=='processes')go('processes');setTimeout(function(){$('pSearch').focus();},60);}if(e.key==='r'||e.key==='к'){$('fab').click();}if(e.key==='p'||e.key==='з'){openPair();}var keys={'1':'overview','2':'processes','3':'analytics','4':'statistics','5':'control','6':'devices','7':'events','8':'download'};if(keys[e.key])go(keys[e.key]);});
 document.addEventListener('click',function(e){var m=$('menu');if(m.classList.contains('on')&&!m.contains(e.target)&&!e.target.closest('#moreBtn')&&!e.target.closest('#wsBtn')&&!e.target.closest('#usrBtn'))m.classList.remove('on');});
 $('linkBtn').onclick=function(){if(S.token)doUnpair();else openPair();};
 $('wsBtn').onclick=function(){
@@ -1521,12 +1772,12 @@ items.push({label:'Отвязать текущее',danger:true,fn:doUnpair});
 }
 showMenu($('wsBtn'),items);
 };
-$('usrBtn').onclick=function(){showMenu($('usrBtn'),[{info:'Гость · токен хранится в браузере'},{label:'Настройки интерфейса',fn:function(){openDrawer('custDrawer');}},{label:'Горячие клавиши',fn:function(){$('detTitle').textContent='Горячие клавиши';$('detBody').innerHTML=[['/','Поиск по процессам'],['1 … 7','Переход между разделами'],['R','Обновить сейчас'],['P','Привязать устройство'],['Esc','Закрыть панель']].map(function(k){return '<div class="tx-r"><span>'+esc(k[1])+'</span><b style="font-family:monospace">'+esc(k[0])+'</b></div>';}).join('');$('detFoot').innerHTML='';openDrawer('detDrawer');}},'-',{label:'Очистить локальные данные',danger:true,fn:function(){ask('Очистить локальные данные?','<div class="note">Будут удалены токен привязки, сохранённые виды, закреплённые и скрытые процессы, журнал, будильники и настройки оформления. Данные на сервере и агент не затрагиваются.</div>','Очистить',function(){var keys=['cs_token','cs_views','cs_pinned','cs_hidden','cs_events','cs_alarms','cs_selected_device','cs_page','cs_metric'];keys.forEach(ldel);S.token=null;S.host=null;S.stats=null;S.selectedDevice=null;S.views=[];S.pinned=[];S.hidden=[];S.events=[];S.alarms=[];S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};closeAll();badges();renderAll();setLive('off','нет привязки');toast('warn','Локальные данные очищены','Привяжите устройство заново');});}}]);};
+$('usrBtn').onclick=function(){showMenu($('usrBtn'),[{info:'Гость · токен хранится в браузере'},{label:'Настройки интерфейса',fn:function(){openDrawer('custDrawer');}},{label:'Горячие клавиши',fn:function(){$('detTitle').textContent='Горячие клавиши';$('detBody').innerHTML=[['/','Поиск по процессам'],['1 … 8','Переход между разделами'],['R','Обновить сейчас'],['P','Привязать устройство'],['Esc','Закрыть панель']].map(function(k){return '<div class="tx-r"><span>'+esc(k[1])+'</span><b style="font-family:monospace">'+esc(k[0])+'</b></div>';}).join('');$('detFoot').innerHTML='';openDrawer('detDrawer');}},'-',{label:'Очистить локальные данные',danger:true,fn:function(){ask('Очистить локальные данные?','<div class="note">Будут удалены токен привязки, сохранённые виды, закреплённые и скрытые процессы, журнал, будильники и настройки оформления. Данные на сервере и агент не затрагиваются.</div>','Очистить',function(){var keys=['cs_token','cs_views','cs_pinned','cs_hidden','cs_events','cs_alarms','cs_selected_device','cs_page','cs_metric'];keys.forEach(ldel);S.token=null;S.host=null;S.stats=null;S.selectedDevice=null;S.views=[];S.pinned=[];S.hidden=[];S.events=[];S.alarms=[];S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};closeAll();badges();renderAll();setLive('off','нет привязки');toast('warn','Локальные данные очищены','Привяжите устройство заново');});}}]);};
 $('moreBtn').onclick=function(){showMenu($('moreBtn'),[{label:'Выгрузить процессы CSV',fn:exportCsv},{label:'Выгрузить историю CSV',fn:exportHist},{label:'Обновить сейчас',fn:function(){$('fab').click();}},{label:'Вернуть скрытые процессы',fn:function(){if(!S.hidden.length){toast('info','Скрытых нет','Все процессы отображаются');return;}var bk=S.hidden.slice();S.hidden=[];lset('cs_hidden','[]');renderProcs();renderTop();toast('','Скрытые возвращены',bk.length+' процессов',function(){S.hidden=bk;lset('cs_hidden',JSON.stringify(bk));renderProcs();renderTop();});}},'-',{label:'Сбросить оформление',danger:true,fn:function(){$('custReset').click();}}]);};
 $('custBtn').onclick=function(){openDrawer('custDrawer');};
 $('pollBtn').onclick=function(){S.polling=!S.polling;lset('cs_poll',S.polling?'1':'0');$('tgPoll').classList.toggle('on',S.polling);renderChrome();toast('info',S.polling?'Автообновление включено':'Автообновление на паузе',S.polling?'Опрос каждую секунду':'Нажмите «Обновить сейчас» вручную');if(S.polling)poll(true);};
-$('fab').onclick=function(){var f=$('fab');f.classList.add('spin');setTimeout(function(){f.classList.remove('spin');},700);var p=$('ovPanel');if(p){p.classList.add('loading');setTimeout(function(){p.classList.remove('loading');},760);}if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');openPair();return;}poll(true).then(function(){if(S.page==='devices')loadDevices();});};
-$('updBtn').onclick=function(){go('control');};
+$('fab').onclick=function(){var f=$('fab');f.classList.add('spin');setTimeout(function(){f.classList.remove('spin');},700);var p=$('ovPanel');if(p){p.classList.add('loading');setTimeout(function(){p.classList.remove('loading');},760);}if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');openPair();return;}poll(true).then(function(){if(S.page==='devices')loadDevices();if(S.page==='statistics')loadStatistics();});};
+$('updBtn').onclick=function(){go('statistics');};
 $('helpBtn').onclick=function(){openPair();};
 $('docBtn').onclick=function(){$('detTitle').textContent='Как подключить';$('detBody').innerHTML='<div class="sec-t">Шаг 1</div><div class="note">Перейдите в раздел <b>«Скачать агент»</b> и нажмите кнопку загрузки — файл придёт с GitHub Release.</div><div class="sec-t">Шаг 2</div><div class="note">Установите агент, он появится в системном трее.</div><div class="sec-t">Шаг 3</div><div class="note">Откройте меню трея → <b>«Получить код»</b>. Введите 6 цифр в панели.</div>';$('detFoot').innerHTML='';var b=document.createElement('button');b.className='btn pri full';b.textContent='Открыть загрузку';b.onclick=function(){closeAll();go('download');};$('detFoot').appendChild(b);openDrawer('detDrawer');};
 $('mainTabs').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;$('mainTabs').querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});c.classList.add('on');S.mainMetric=c.getAttribute('data-m');lset('cs_metric',S.mainMetric);S.hover=-1;renderOverview();});
@@ -1559,6 +1810,32 @@ $('dlCopy').onclick=copyDlUrl;
 $('dlPair').onclick=openPair;
 $('modeToggleDesk').onclick=toggleMode;
 $('modeToggleMob').onclick=toggleMode;
+
+// Обработчики статистики
+$('statPeriod').addEventListener('click',function(e){
+var c=e.target.closest('.chip');
+if(!c)return;
+$('statPeriod').querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});
+c.classList.add('on');
+S.statPeriod=c.getAttribute('data-p');
+loadStatistics();
+});
+
+$('topMetric').addEventListener('click',function(e){
+var c=e.target.closest('.chip');
+if(!c)return;
+$('topMetric').querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});
+c.classList.add('on');
+S.topMetric=c.getAttribute('data-m');
+if(S.statData)renderTopProcesses(S.statData.hourly||{});
+});
+
+$('statRefresh').onclick=function(){
+if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');return;}
+loadStatistics();
+toast('info','Статистика обновлена','');
+};
+
 window.addEventListener('resize',function(){safe(renderAll);});
 if(window.ResizeObserver){try{new ResizeObserver(function(){if(S.page==='overview')drawMain();}).observe(cv.parentElement);}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.token)poll(true);});
