@@ -1,7 +1,3 @@
-// ============================================================
-// ChanceS Stats API Server — оптимизированная версия с очередью команд
-// ============================================================
-
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -10,72 +6,73 @@ const crypto = require('crypto');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// === MIDDLEWARE ===
+// ============================================================
+// ХРАНИЛИЩЕ В ПАМЯТИ
+// ============================================================
+const pairs = new Map();        // code -> { code, hostname, token, confirmed, createdAt }
+const tokens = new Map();       // token -> { code, hostname, stats, lastSeen, createdAt }
+const commands = new Map();     // token -> [{ id, cmd, message, createdAt }]
+let cmdId = 1;
+
+// ============================================================
+// КОНФИГ ЗАГРУЗКИ АГЕНТА
+// ============================================================
+const GITHUB_RELEASE_URL = 'https://github.com/your-org/chances-agent/releases/latest/download/ChanceS-Agent-Setup.exe';
+const AGENT_VERSION = '2.4.1';
+const AGENT_FILENAME = 'ChanceS-Agent-Setup.exe';
+const AGENT_SIZE_BYTES = 48234496;
+const AGENT_SHA256 = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
+
+// ============================================================
+// MIDDLEWARE
+// ============================================================
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
-// Убедитесь, что index.html лежит в той же директории, что и этот файл!
-app.use(express.static(path.join(__dirname)));
+app.use(express.json({ limit: '2mb' }));
+app.use(express.static(__dirname));
 
-// === ХРАНИЛИЩЕ В ПАМЯТИ ===
-const pairs = new Map();       // код привязки -> данные
-const tokens = new Map();      // токен -> данные сессии
-const commands = new Map();    // токен -> МАССИВ команд (очередь)
-let cmdIdCounter = 1;
-
-// === ОЧИСТКА: Старые коды привязки (> 5 минут) ===
+// ============================================================
+// ОЧИСТКА СТАРЫХ ДАННЫХ
+// ============================================================
 setInterval(() => {
   const now = Date.now();
-  let cleanedPairs = 0;
-  for (const [code, data] of pairs) {
-    if (now - data.createdAt > 5 * 60 * 1000) {
+  
+  // Удаляем коды старше 5 минут
+  for (const [code, p] of pairs) {
+    if (now - p.createdAt > 5 * 60 * 1000) {
       pairs.delete(code);
-      cleanedPairs++;
     }
   }
-  if (cleanedPairs > 0) console.log(`[CLEAN] Удалено ${cleanedPairs} устаревших кодов`);
-}, 10 * 60 * 1000);
-
-// === ОЧИСТКА: Неактивные токены (> 24 часов без активности) ===
-setInterval(() => {
-  const now = Date.now();
-  let cleanedTokens = 0;
-  for (const [token, data] of tokens) {
-    if (now - data.lastSeen > 24 * 60 * 60 * 1000) {
+  
+  // Удаляем токены неактивные 24 часа
+  for (const [token, d] of tokens) {
+    if (now - d.lastSeen > 24 * 60 * 60 * 1000) {
       tokens.delete(token);
       commands.delete(token);
-      cleanedTokens++;
     }
   }
-  if (cleanedTokens > 0) console.log(`[CLEAN] Удалено ${cleanedTokens} неактивных сессий`);
-}, 60 * 60 * 1000); // Проверка раз в час
+}, 10 * 60 * 1000);
 
-// === ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ===
+// ============================================================
+// УТИЛИТЫ
+// ============================================================
 function generateToken() {
   return 'tok_' + crypto.randomBytes(16).toString('hex');
 }
 
-function isAuthenticated(req, res) {
-  const token = req.headers['x-pair-token'] || req.query.token;
-  if (!token || !tokens.has(token)) {
-    res.status(401).json({ error: 'Unauthorized', message: 'Неверный или отсутствующий токен' });
-    return null;
-  }
-  return token;
-}
-
-function log(method, url, status, extra = '') {
-  console.log(`[${new Date().toLocaleTimeString('ru-RU')}] ${method} ${url} -> ${status} ${extra}`);
+function getAuth(req) {
+  return req.headers['x-pair-token'] || req.query.token || (req.body && req.body.token);
 }
 
 // ============================================================
 // ЭНДПОИНТЫ
 // ============================================================
 
+// Главная страница
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+// Health check
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
@@ -87,177 +84,223 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// 1. Агент регистрирует код
+// Информация о загрузке агента
+app.get('/api/download', (req, res) => {
+  res.json({
+    url: GITHUB_RELEASE_URL,
+    version: AGENT_VERSION,
+    filename: AGENT_FILENAME,
+    size: AGENT_SIZE_BYTES,
+    sha256: AGENT_SHA256,
+    source: 'GitHub Releases · ' + new URL(GITHUB_RELEASE_URL).hostname,
+    platforms: ['windows-x64', 'macos-x64', 'macos-arm64', 'linux-x64'],
+    generatedAt: new Date().toISOString()
+  });
+});
+
+// 1. Агент регистрирует код привязки
 app.post('/api/pair', (req, res) => {
-  const { code, hostname } = req.body;
-  if (!code || String(code).length !== 6 || !/^\d{6}$/.test(code)) {
-    return res.status(400).json({ error: 'Invalid code', message: 'Код должен быть 6 цифр' });
+  const code = String(req.body.code || '');
+  if (!/^\d{6}$/.test(code)) {
+    return res.status(400).json({ status: 'error', message: 'Код должен быть 6 цифр' });
   }
-
-  const codeStr = String(code);
-  if (pairs.has(codeStr)) {
-    const existing = pairs.get(codeStr);
-    existing.hostname = hostname || existing.hostname;
-    existing.createdAt = Date.now();
-    return res.json({ status: 'ok', message: 'Код обновлён' });
+  
+  const p = pairs.get(code);
+  if (p && !p.confirmed) {
+    p.hostname = req.body.hostname || p.hostname;
+    p.createdAt = Date.now();
+  } else {
+    pairs.set(code, {
+      code,
+      hostname: req.body.hostname || 'unknown',
+      token: null,
+      confirmed: false,
+      createdAt: Date.now()
+    });
   }
-
-  pairs.set(codeStr, { code: codeStr, hostname: hostname || 'unknown', token: null, confirmed: false, createdAt: Date.now() });
-  log('POST', '/api/pair', 200, `(код ${codeStr})`);
-  res.json({ status: 'ok', code: codeStr });
+  
+  res.json({ status: 'ok', code });
 });
 
 // 2. Агент проверяет статус кода
 app.get('/api/pair/status', (req, res) => {
-  const code = String(req.query.code || '');
-  const p = pairs.get(code);
-
+  const p = pairs.get(String(req.query.code || ''));
   if (!p) return res.json({ status: 'not_found' });
   if (p.confirmed && p.token) return res.json({ status: 'confirmed', token: p.token });
-  
   res.json({ status: 'pending' });
 });
 
-// 3. Сайт подтверждает код → выдаёт токен
+// 3. HTML подтверждает код и получает токен
 app.post('/api/confirm', (req, res) => {
-  const { code } = req.body;
-  if (!code) return res.status(400).json({ status: 'error', message: 'Код не указан' });
-
-  const p = pairs.get(String(code));
-  if (!p) return res.status(400).json({ status: 'error', message: 'Неверный код' });
-  if (p.confirmed) return res.status(400).json({ status: 'error', message: 'Код уже использован' });
-
+  const code = String(req.body.code || '');
+  const p = pairs.get(code);
+  
+  if (!p) {
+    return res.status(400).json({ status: 'error', message: 'Неверный или истёкший код' });
+  }
+  if (p.confirmed) {
+    return res.status(400).json({ status: 'error', message: 'Код уже использован' });
+  }
+  
   const token = generateToken();
   p.token = token;
   p.confirmed = true;
-
-  tokens.set(token, { code: String(code), hostname: p.hostname, stats: null, lastSeen: Date.now(), createdAt: Date.now() });
-  commands.set(token, []); // Инициализируем пустую очередь команд
-
-  log('POST', '/api/confirm', 200, `(код ${code} -> токен)`);
-  res.json({ status: 'ok', token: token, hostname: p.hostname });
+  
+  tokens.set(token, {
+    code,
+    hostname: p.hostname,
+    stats: null,
+    lastSeen: Date.now(),
+    createdAt: Date.now()
+  });
+  commands.set(token, []);
+  
+  res.json({ status: 'ok', token, hostname: p.hostname });
 });
 
-// 4. Агент отправляет статистику
+// 4. Агент отправляет метрики
 app.post('/api/stats', (req, res) => {
-  const token = req.headers['x-pair-token'];
-  if (!token || !tokens.has(token)) return res.status(401).json({ error: 'Unauthorized' });
-
-  const t = tokens.get(token);
-  t.stats = req.body;
-  t.lastSeen = Date.now();
+  const token = getAuth(req);
+  if (!token || !tokens.has(token)) {
+    return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
+  }
+  
+  const d = tokens.get(token);
+  d.stats = req.body;
+  d.hostname = (req.body && req.body.hostname) || d.hostname;
+  d.lastSeen = Date.now();
   
   res.json({ status: 'ok', received: true });
 });
 
-// 5. Сайт читает статистику
+// 5. HTML запрашивает метрики
 app.get('/api/stats', (req, res) => {
-  const token = req.query.token || req.headers['x-pair-token'];
-  if (!token || !tokens.has(token)) return res.json({ error: 'No data yet' });
-
-  const t = tokens.get(token);
-  t.lastSeen = Date.now();
-  res.json(t.stats || { message: 'Ожидание первых данных...' });
+  const token = getAuth(req);
+  if (!token || !tokens.has(token)) {
+    return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
+  }
+  
+  const d = tokens.get(token);
+  if (!d.stats) {
+    return res.json({ status: 'waiting', message: 'Агент ещё не прислал данные' });
+  }
+  
+  res.json(d.stats);
 });
 
-// 6. Список устройств
+// 6. HTML получает список устройств
 app.get('/api/devices', (req, res) => {
-  const token = req.query.token || req.headers['x-pair-token'];
-  if (!token || !tokens.has(token)) return res.status(401).json({ error: 'Unauthorized' });
-
-  const devices = [];
-  for (const [tok, data] of tokens) {
-    devices.push({
-      token: tok,
-      hostname: data.hostname,
-      lastSeen: data.lastSeen,
-      online: (Date.now() - data.lastSeen) < 60000 // Онлайн, если был активен минуту назад
-    });
+  const token = getAuth(req);
+  if (!token || !tokens.has(token)) {
+    return res.status(401).json({ status: 'error', message: 'Нет доступа' });
   }
+  
+  const now = Date.now();
+  const devices = Array.from(tokens, ([tok, d]) => ({
+    token: tok,
+    hostname: d.hostname,
+    code: d.code,
+    lastSeen: d.lastSeen,
+    hasStats: !!d.stats,
+    online: now - d.lastSeen < 60000
+  }));
+  
   res.json(devices);
 });
 
-// 7. Сайт отправляет команду (теперь в очередь!)
+// 7. HTML отправляет команду агенту
 app.post('/api/command', (req, res) => {
-  const token = req.headers['x-pair-token'];
-  if (!token || !tokens.has(token)) return res.status(401).json({ error: 'Unauthorized' });
-
-  const { cmd, message } = req.body;
-  if (!cmd) return res.status(400).json({ error: 'No command' });
-
-  const allowed = ['shutdown', 'restart', 'sleep', 'lock', 'ping', 'custom'];
-  const isTimer = /^timer:\d+$/.test(cmd); // Строгая проверка: timer: и только цифры
-
-  if (!allowed.includes(cmd) && !isTimer) {
-    return res.status(400).json({ error: 'Unknown command' });
+  const token = getAuth(req);
+  if (!token || !tokens.has(token)) {
+    return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
   }
-
-  // Добавляем команду в очередь, а не перезаписываем
-  if (!commands.has(token)) commands.set(token, []);
-  const cmdObj = { id: cmdIdCounter++, cmd, message: message || null, createdAt: Date.now() };
-  commands.get(token).push(cmdObj);
-
-  log('POST', '/api/command', 200, `(в очередь: ${cmd})`);
-  res.json({ status: 'ok', id: cmdObj.id });
-});
-
-// 8. Агент забирает команду (извлекает первую из очереди)
-app.get('/api/commands', (req, res) => {
-  const token = req.query.token;
-  if (!token || !commands.has(token) || commands.get(token).length === 0) {
-    return res.json({}); // Пусто, команд нет
-  }
-
-  const queue = commands.get(token);
-  const cmd = queue.shift(); // Берем первую и удаляем из массива
   
-  if (queue.length === 0) commands.delete(token); // Если очередь пуста, удаляем ключ
-
-  log('GET', '/api/commands', 200, `(выдана: ${cmd.cmd})`);
-  res.json(cmd);
+  const cmd = String(req.body.cmd || '');
+  const allowed = ['shutdown', 'restart', 'sleep', 'lock', 'ping', 'custom'];
+  
+  if (allowed.indexOf(cmd) < 0 && !/^timer:\d+$/.test(cmd)) {
+    return res.status(400).json({ status: 'error', message: 'Неизвестная команда' });
+  }
+  
+  if (!commands.has(token)) {
+    commands.set(token, []);
+  }
+  
+  const item = {
+    id: cmdId++,
+    cmd,
+    message: req.body.message || null,
+    createdAt: Date.now()
+  };
+  
+  commands.get(token).push(item);
+  res.json({ status: 'ok', id: item.id });
 });
 
-// 9. Агент подтверждает выполнение (для логов)
-app.post('/api/commands/ack', (req, res) => {
-  const { token, id } = req.body;
-  if (token && tokens.has(token)) {
-    log('POST', '/api/commands/ack', 200, `(id ${id || 'unknown'} для ${tokens.get(token).hostname})`);
+// 8. Агент забирает команду из очереди
+app.get('/api/commands', (req, res) => {
+  const token = getAuth(req);
+  if (!token || !commands.has(token) || !commands.get(token).length) {
+    return res.json({});
   }
+  
+  const queue = commands.get(token);
+  const item = queue.shift();
+  
+  if (!queue.length) {
+    commands.delete(token);
+  }
+  
+  res.json(item);
+});
+
+// 9. Агент подтверждает выполнение команды
+app.post('/api/commands/ack', (req, res) => {
   res.json({ status: 'ok' });
 });
 
 // 10. Отвязка устройства
 app.post('/api/unpair', (req, res) => {
-  const token = req.headers['x-pair-token'] || (req.body && req.body.token);
-  if (!token || !tokens.has(token)) return res.status(400).json({ status: 'error', message: 'Токен не найден' });
-
-  const data = tokens.get(token);
-  if (data.code && pairs.has(data.code)) pairs.delete(data.code);
+  const token = getAuth(req);
+  if (!token || !tokens.has(token)) {
+    return res.status(400).json({ status: 'error', message: 'Токен не найден' });
+  }
+  
+  const d = tokens.get(token);
+  if (d.code) {
+    pairs.delete(d.code);
+  }
   
   tokens.delete(token);
   commands.delete(token);
-
-  log('POST', '/api/unpair', 200, `(устройство ${data.hostname} отвязано)`);
+  
   res.json({ status: 'ok', message: 'Устройство отвязано' });
 });
 
-// === ОБРАБОТКА 404 И 500 ===
+// 404
 app.use((req, res) => {
-  log(req.method, req.url, 404);
-  res.status(404).json({ error: 'Not found' });
+  res.status(404).json({ status: 'error', message: 'Не найдено' });
 });
 
+// Обработка ошибок
 app.use((err, req, res, next) => {
-  console.error('[ERROR]', err.message);
-  res.status(500).json({ error: 'Internal server error' });
+  console.error(err);
+  res.status(500).json({ status: 'error', message: 'Внутренняя ошибка' });
 });
 
-// === ЗАПУСК ===
+// ============================================================
+// ЗАПУСК
+// ============================================================
 app.listen(PORT, () => {
-  console.log('\n╔══════════════════════════════════════════╗');
-  console.log('║   ChanceS Stats API Server v1.1.0        ║');
+  console.log('');
+  console.log('╔══════════════════════════════════════════╗');
+  console.log('║   ChanceS Stats API Server v1.0.0        ║');
   console.log('╠══════════════════════════════════════════╣');
   console.log(`║   Порт: ${String(PORT).padEnd(33)}║`);
-  console.log(`║   Режим: ${process.env.NODE_ENV === 'production' ? 'Production' : 'Development'} ${' '.repeat(22)}║`);
-  console.log('╚══════════════════════════════════════════╝\n');
+  console.log(`║   Адрес: http://localhost:${PORT}          ║`);
+  console.log('╚══════════════════════════════════════════╝');
+  console.log('');
+  console.log('[READY] Сервер запущен и готов принимать подключения');
+  console.log('[INFO] Панель: http://localhost:' + PORT + '/');
+  console.log('[INFO] Загрузка агента: ' + GITHUB_RELEASE_URL);
 });
