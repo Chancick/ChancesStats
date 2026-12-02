@@ -17,7 +17,7 @@ let cmdId = 1;
 // ============================================================
 // КОНФИГ ЗАГРУЗКИ АГЕНТА
 // ============================================================
-const GITHUB_RELEASE_URL = 'https://github.com/your-org/chances-agent/releases/latest/download/ChanceS-Agent-Setup.exe';
+const GITHUB_RELEASE_URL = 'https://github.com/Chancick/ChancesStats-Agent/releases/tag/V-1.5.BETA';
 const AGENT_VERSION = '2.4.1';
 const AGENT_FILENAME = 'ChanceS-Agent-Setup.exe';
 const AGENT_SIZE_BYTES = 48234496;
