@@ -50,10 +50,21 @@ function getClientIp(req) {
 }
 
 // ============================================================
-// ОПРЕДЕЛЕНИЕ БРАУЗЕРА / ОС / ТИПА УСТРОЙСТВА
+// ИЗВЛЕЧЕНИЕ ТОКЕНА АВТОРИЗАЦИИ
+// ============================================================
+function getAuth(req) {
+  // Express приводит все заголовки к нижнему регистру
+  return req.headers['x-pair-token'] 
+      || req.query.token 
+      || (req.body && req.body.token) 
+      || null;
+}
+
+// ============================================================
+// ОПРЕДЕЛЕНИЕ БРАУЗЕРА / ОС / ТИПА УСТРОЙСТВА (для клиента, который привязал)
 // ============================================================
 function parseClientInfo(ua) {
-  if (!ua) return { browser: '—', os: '—', device: 'ПК' };
+  if (!ua || typeof ua !== 'string') return { browser: '—', os: '—', device: 'ПК' };
 
   let browser = '—';
   if (ua.includes('YaBrowser/')) browser = 'Яндекс';
@@ -65,7 +76,7 @@ function parseClientInfo(ua) {
 
   let os = '—';
   if (ua.includes('Windows')) os = 'Windows';
-  else if (ua.includes('Mac OS')) os = 'macOS';
+  else if (ua.includes('Mac OS') || ua.includes('Macintosh')) os = 'macOS';
   else if (ua.includes('Linux') && !ua.includes('Android')) os = 'Linux';
   else if (ua.includes('Android')) os = 'Android';
   else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
@@ -129,10 +140,6 @@ setInterval(() => {
 // ============================================================
 function generateToken() {
   return 'tok_' + crypto.randomBytes(16).toString('hex');
-}
-
-function getAuth(req) {
-  return req.headers['x-pair-token'] || req.query.token || (req.body && req.body.token);
 }
 
 // ============================================================
@@ -293,8 +300,9 @@ app.post('/api/stats', (req, res) => {
   res.json({ status: 'ok', received: true });
 });
 
-// 5. HTML запрашивает метрики
+// 5. HTML запрашивает метрики (для конкретного устройства)
 app.get('/api/stats', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
     log('GET', '/api/stats', 401, '(нет токена)');
@@ -313,7 +321,7 @@ app.get('/api/stats', (req, res) => {
   res.json(d.stats);
 });
 
-// 6. HTML получает список устройств (с полной инфой)
+// 6. HTML получает список всех устройств (для отображения и выбора)
 app.get('/api/devices', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
@@ -376,7 +384,7 @@ app.get('/api/clients', (req, res) => {
   res.json(clients);
 });
 
-// 7. HTML отправляет команду агенту
+// 7. HTML отправляет команду агенту (вызывается отдельно для каждого выбранного устройства)
 app.post('/api/command', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
@@ -414,7 +422,9 @@ app.post('/api/command', (req, res) => {
 
 // 8. Агент забирает команду из очереди
 app.get('/api/commands', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   const token = getAuth(req);
+  
   if (!token || !commands.has(token) || !commands.get(token).length) {
     return res.json({});
   }
@@ -444,7 +454,7 @@ app.post('/api/commands/ack', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-// 10. Отвязка устройства (по токену в заголовке)
+// 10. Отвязка устройства (поддерживает отвязку как основного, так и любого другого из списка)
 app.post('/api/unpair', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
@@ -454,7 +464,7 @@ app.post('/api/unpair', (req, res) => {
 
   const d = tokens.get(token);
   if (d.code) {
-    pairs.delete(d.code);
+    pairs.delete(d.code); // Удаляем временный код, он больше не нужен
   }
 
   tokens.delete(token);
