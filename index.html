@@ -351,8 +351,6 @@ tbody tr:last-child td{border-bottom:none}
 .dcard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .dcard.selected:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(228,228,231,.15)}
 @keyframes pulse-border{0%,100%{border-color:var(--acc);opacity:1}50%{border-color:rgba(228,228,231,.5);opacity:.7}}
-.select-cb{position:absolute;top:12px;right:12px;width:22px;height:22px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}
-.select-cb input{width:20px;height:20px;cursor:pointer}
 .main-badge{position:absolute;top:12px;left:12px;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#0a0a0a;background:var(--acc);padding:3px 7px;border-radius:5px;z-index:2}
 .dcard .top{display:flex;align-items:center;gap:11px;margin-bottom:14px}
 .dcard .di{width:38px;height:38px;border-radius:11px;background:#232323;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:17px}
@@ -580,7 +578,7 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 <div class="sc-meta"><i id="scDot"></i><span id="scState">агент не привязан</span></div>
 </div>
 <div class="upd">
-<div class="tag">ВЕРСИЯ 2.7.2</div>
+<div class="tag">ВЕРСИЯ 2.7.3</div>
 <b>Что нового</b>
 <p>Обновление метрик каждую секунду, выбор устройств, мгновенная отвязка.</p>
 <button id="updBtn">Открыть управление</button>
@@ -703,9 +701,10 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 <div class="acard"><h3>Сеть</h3><div class="s">приём и отдача, Мбит/с</div><div class="big" id="anNetV">—<u>Мбит/с ↓</u></div><div class="cwrap2"><canvas id="cvNet"></canvas><div class="chart-empty" id="anNetEmpty"></div></div><div class="legend"><span><i style="background:var(--m-rx)"></i>Приём</span><span><i style="background:var(--m-tx)"></i>Отдача</span></div></div>
 <div class="acard"><h3>Накопитель</h3><div class="s">данные последнего среза</div><div class="big" id="anDiskV">—</div><div class="hbars" id="diskBars"></div></div>
 <div class="acard" style="grid-column:1/-1"><h3>Что передаёт агент</h3><div class="s">честный состав полезной нагрузки</div>
-<div class="note">Агент v2.7.2 отправляет на <b>POST /api/stats</b> каждую секунду: <b>cpu</b> (общая загрузка, %), <b>ram</b> (total / used, байты),
+<div class="note">Агент v2.7.3 отправляет на <b>POST /api/stats</b> каждую секунду: <b>cpu</b> (общая загрузка, %), <b>ram</b> (total / used, байты),
 <b>disk</b> (total / used / free первого накопителя, байты), <b>network</b> (rxSpeed / txSpeed, байт/с и суммарные счётчики),
-<b>processes</b> — топ-20 по нагрузке (name, pid, cpu, ram, status, suspicious), а также <b>hostname, os, arch, timestamp</b>.</div></div>
+<b>processes</b> — топ-20 по нагрузке (name, pid, cpu, ram, status, suspicious), а также <b>hostname, os, arch, timestamp</b>.
+Системные процессы Windows исключены.</div></div>
 </div>
 </section>
 <section class="page" id="p-control">
@@ -883,7 +882,7 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 (function(){
 'use strict';
 var R=document.documentElement;
-var POLL_MS=1000,DEV_MS=20000,HIST_MAX=120;
+var POLL_MS=1000,DEV_MS=20000,HIST_MAX=120,MAX_DEVICES=10;
 var GB=1073741824,TB=1099511627776;
 var S={
 url:'',token:null,host:null,stats:null,prev:null,
@@ -915,7 +914,7 @@ overview:['Обзор','Данные поступают напрямую с аг
 processes:['Процессы','Топ-20 процессов из последнего среза агента'],
 analytics:['Аналитика','История срезов, накопленная в этой сессии'],
 control:['Управление','Команды уходят агенту через очередь сервера'],
-devices:['Устройства','Выберите устройство для работы'],
+devices:['Устройства','Выберите одно устройство для работы'],
 events:['Журнал','Реальные события этой сессии'],
 download:['Скачать агент','Загрузка клиента с GitHub Release']
 };
@@ -985,12 +984,16 @@ status:p.status||'unknown'
 warnings:Array.isArray(j.warnings)?j.warnings:[]
 };
 }
+// ============================================================
+// ПЕРЕКЛЮЧЕНИЕ НА ОДНО УСТРОЙСТВО (с очисткой статистики)
+// ============================================================
 function switchToDevice(token){
 if(S.selectedDevice===token)return;
+var dev=S.devices.filter(function(d){return d.token===token;})[0];
+if(!dev)return;
 S.selectedDevice=token;
 S.token=token;
-var dev=S.devices.filter(function(d){return d.token===token;})[0];
-if(dev){S.host=dev.hostname;}
+S.host=dev.hostname;
 S.stats=null;
 S.prev=null;
 S.online=false;
@@ -998,8 +1001,8 @@ S.errStreak=0;
 S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};
 lset('cs_token',token);
 lset('cs_selected_device',token);
-logEv('link','Переключение устройства',dev?dev.hostname:'—');
-toast('info','Устройство переключено',dev?dev.hostname:'');
+logEv('link','Переключение устройства',dev.hostname);
+toast('info','Устройство переключено',dev.hostname+' · статистика очищена');
 renderAll();
 poll(true);
 }
@@ -1053,6 +1056,10 @@ lastSeen:num(d.lastSeen),online:!!d.online,hasStats:!!d.hasStats,
 ip:d.ip||'—',browser:d.browser||'—',clientOs:d.clientOs||'—',
 device:d.device||'ПК',city:d.city||'—'};
 }):[];
+// Лимит 10 устройств
+if(newDevices.length>MAX_DEVICES){
+newDevices=newDevices.slice(0,MAX_DEVICES);
+}
 S.devices=newDevices;
 if(S.selectedDevice){
 var exists=S.devices.filter(function(d){return d.token===S.selectedDevice;})[0];
@@ -1062,7 +1069,7 @@ ldel('cs_selected_device');
 }
 }
 badges();if(S.page==='devices')renderDevices();
-$('devNote').textContent=S.devices.length?('Всего привязок: '+S.devices.length+(S.selectedDevice?' · выбрано 1':'')):'';
+$('devNote').textContent=S.devices.length?('Всего привязок: '+S.devices.length+' / '+MAX_DEVICES+(S.selectedDevice?' · активно 1':'')):'';
 })
 .catch(function(e){
 if(e.status===401){
@@ -1088,20 +1095,41 @@ $('scState').textContent=!S.token?'агент не привязан':(state==='o
 var codeInputs=[];
 function openPair(){codeInputs.forEach(function(i){i.value='';i.classList.remove('err');});pairMsg('Ожидаем код','');openDrawer('pairDrawer');setTimeout(function(){codeInputs[0].focus();},120);}
 function pairMsg(t,cls){var m=$('pairMsg');m.textContent=t;m.className='pair-msg'+(cls?' '+cls:'');}
-function doPair(){var code=codeInputs.map(function(i){return i.value;}).join('');if(!/^\d{6}$/.test(code)){codeInputs.forEach(function(i){if(!i.value)i.classList.add('err');});pairMsg('Введите все 6 цифр кода','err');beep('err');return;}var btn=$('pairGo');btn.disabled=true;btn.textContent='Привязываем…';pairMsg('Отправляем POST /api/confirm…','');api('/api/confirm',{json:{code:code},auth:false}).then(function(d){if(!d||d.status!=='ok'||!d.token)throw new Error((d&&d.message)||'Сервер не выдал токен');S.token=d.token;S.host=d.hostname||null;S.stats=null;S.prev=null;S.online=false;S.errStreak=0;S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};lset('cs_token',S.token);
+function doPair(){
+if(S.devices.length>=MAX_DEVICES){
+toast('warn','Лимит устройств','Можно хранить не более '+MAX_DEVICES+' устройств. Отвяжите одно из списка.');
+return;
+}
+var code=codeInputs.map(function(i){return i.value;}).join('');
+if(!/^\d{6}$/.test(code)){codeInputs.forEach(function(i){if(!i.value)i.classList.add('err');});pairMsg('Введите все 6 цифр кода','err');beep('err');return;}
+var btn=$('pairGo');btn.disabled=true;btn.textContent='Привязываем…';pairMsg('Отправляем POST /api/confirm…','');
+api('/api/confirm',{json:{code:code},auth:false}).then(function(d){
+if(!d||d.status!=='ok'||!d.token)throw new Error((d&&d.message)||'Сервер не выдал токен');
+S.token=d.token;S.host=d.hostname||null;S.stats=null;S.prev=null;S.online=false;S.errStreak=0;S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};
+lset('cs_token',S.token);
 S.selectedDevice=d.token;
 lset('cs_selected_device',d.token);
-logEv('link','Устройство привязано',(d.hostname||'ПК')+' · код '+code);pairMsg('Готово! Токен сохранён','ok');beep('ok');toast('','Устройство привязано',(d.hostname||'ПК')+' · автообновление 1 сек');closeAll();renderAll();poll(true);loadDevices();}).catch(function(e){pairMsg(e.message||'Не удалось привязать','err');codeInputs.forEach(function(i){i.classList.add('err');});logEv('err','Привязка не удалась',e.message||'');beep('err');}).then(function(){btn.disabled=false;btn.textContent='Привязать';});}
+logEv('link','Устройство привязано',(d.hostname||'ПК')+' · код '+code);
+pairMsg('Готово! Токен сохранён','ok');beep('ok');
+toast('','Устройство привязано',(d.hostname||'ПК')+' · автообновление 1 сек');
+closeAll();renderAll();poll(true);loadDevices();
+}).catch(function(e){
+pairMsg(e.message||'Не удалось привязать','err');
+codeInputs.forEach(function(i){i.classList.add('err');});
+logEv('err','Привязка не удалась',e.message||'');beep('err');
+}).then(function(){btn.disabled=false;btn.textContent='Привязать';});
+}
 function doUnpair(){if(!S.token)return;ask('Отвязать устройство?','<div class="note">Панель отправит <b>POST /api/unpair</b>, удалит токен из браузера и остановит автообновление.</div><div class="tx-r" style="margin-top:14px"><span>Устройство</span><b>'+esc(S.host||'—')+'</b></div>','Отвязать',function(){var old=S.token,oldHost=S.host;api('/api/unpair',{json:{token:old}}).catch(function(){return null;}).then(function(){S.token=null;S.host=null;S.stats=null;S.devices=[];S.online=false;S.selectedDevice=null;S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};ldel('cs_token');ldel('cs_selected_device');closeAll();setLive('off','нет привязки');renderAll();badges();logEv('link','Устройство отвязано',oldHost||'');toast('warn','Устройство отвязано','Автообновление остановлено');});});}
 function sendCmd(cmd,message){
 if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');return Promise.resolve(false);}
+if(!S.selectedDevice){toast('warn','Нет выбранного устройства','Выберите устройство во вкладке «Устройства»');return Promise.resolve(false);}
 var now=Date.now();
 if(now-S.lastCmdTime<3000){
 toast('warn','Слишком часто','Подождите 3 секунды между командами');
 return Promise.resolve(false);
 }
 S.lastCmdTime=now;
-return api('/api/command',{json:{cmd:cmd,message:message||null},tokenOverride:S.token})
+return api('/api/command',{json:{cmd:cmd,message:message||null},tokenOverride:S.selectedDevice})
 .then(function(res){
 logEv('cmd','Команда отправлена',cmd+(message?(' · '+message):''));
 toast('','Команда отправлена','Ожидание выполнения агентом');
@@ -1115,6 +1143,7 @@ return false;
 }
 function askCmd(cmd,msg){
 if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');return;}
+if(!S.selectedDevice){toast('warn','Нет выбранного устройства','Выберите устройство во вкладке «Устройства»');return;}
 var safeCmds=['ping','lock','dnd_on','dnd_off','wake','notify'];
 if(safeCmds.indexOf(cmd)>-1){sendCmd(cmd,msg);return;}
 ask('Отправить «'+CMD_RU[cmd]+'»?','<div class="note">Команда <b>'+esc(cmd)+'</b> уйдёт на устройство: <b>'+esc(S.host||'—')+'</b>. Агент исполнит её через 5 секунд после получения. Все несохранённые данные на этом ПК могут быть потеряны.</div>','Отправить',function(){closeAll();sendCmd(cmd,msg);});
@@ -1182,11 +1211,14 @@ function renderControl(){
 var box=$('ctlLink');
 if(!S.token){box.innerHTML=linkCardHTML('Привяжите устройство','Команды отправляются только на привязанный компьютер. После привязки здесь появятся все кнопки управления.');bindLinkCard(box);}
 else box.innerHTML='';
-var dis=!S.token;
+var dis=!S.token||!S.selectedDevice;
 $('cmdGrid').querySelectorAll('[data-cmd]').forEach(function(b){b.disabled=dis;});
 $('schedSubmit').disabled=dis;
 renderAlarms();
 }
+// ============================================================
+// РЕНДЕР УСТРОЙСТВ (одиночный выбор, без токена, с анимацией)
+// ============================================================
 function renderDevices(){
 var g=$('devGrid');
 if(!S.token){
@@ -1198,17 +1230,18 @@ g.innerHTML='<div class="acard" style="grid-column:1/-1"><div class="empty"><b>�
 return;
 }
 var currentToken=S.selectedDevice||S.token;
+var currentDev=S.devices.filter(function(d){return d.token===currentToken;})[0];
 var headerHtml='<div style="grid-column:1/-1;margin-bottom:12px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">'+
 '<div style="font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
-'<span>Выбрано: <b style="color:var(--acc)">'+(S.devices.filter(function(d){return d.token===currentToken;})[0]||{hostname:'—'}).hostname+'</b></span>'+
-'<span style="color:var(--dim)">· Кликните по карточке, чтобы переключиться</span>'+
+'<span>Активно: <b style="color:var(--acc)">'+(currentDev?currentDev.hostname:'—')+'</b></span>'+
+'<span style="color:var(--dim)">· Кликните по карточке, чтобы переключиться (до '+MAX_DEVICES+' устройств)</span>'+
 '</div>'+
 '</div>';
 var cardsHtml=S.devices.map(function(d,i){
 var isCurrent=d.token===currentToken;
 var deviceIcon=d.device==='Мобильный'?'📱':d.device==='Планшет'?'💻':'🖥';
 return '<div class="dcard '+(isCurrent?'selected main':'')+'" data-i="'+i+'" data-token="'+esc(d.token)+'">'+
-(isCurrent?'<span class="main-badge">текущее</span>':'')+
+(isCurrent?'<span class="main-badge">активное</span>':'')+
 '<div class="top"><span class="di">'+deviceIcon+'</span>'+
 '<div style="flex:1;min-width:0"><b>'+esc(d.hostname)+'</b>'+
 '<div class="os">'+(isCurrent?'это устройство':'привязка на сервере')+' · '+esc(d.device)+'</div></div>'+
@@ -1220,7 +1253,7 @@ return '<div class="dcard '+(isCurrent?'selected main':'')+'" data-i="'+i+'" dat
 '<div class="dspec"><span>Последние данные</span><b>'+ago(d.lastSeen)+'</b></div>'+
 '<div class="dspec"><span>Метрики</span><b>'+(d.hasStats?'есть':'нет')+'</b></div>'+
 '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+
-(isCurrent?'<button class="btn sm pri" disabled>✓ Текущее</button>':'<button class="btn sm pri" data-a="switch">Переключиться</button>')+
+(isCurrent?'<button class="btn sm pri" disabled>✓ Активное</button>':'<button class="btn sm pri" data-a="switch">Переключиться</button>')+
 '<button class="btn sm dgr" data-a="un">Отвязать</button></div></div>';
 }).join('');
 g.innerHTML=headerHtml+cardsHtml;
@@ -1240,7 +1273,7 @@ var unBtn=c.querySelector('[data-a="un"]');
 if(unBtn)unBtn.onclick=function(e){
 e.stopPropagation();
 ask('Отвязать '+d.hostname+'?','<div class="note">Будет отправлен <b>POST /api/unpair</b>. Привязка исчезнет со сервера, устройство мгновенно пропадёт из списка.</div>','Отвязать',function(){
-var tok=d.token,name=d.hostname,wasCur=tok===S.token;
+var tok=d.token,name=d.hostname,wasCur=tok===S.token||tok===S.selectedDevice;
 var card=c;
 card.classList.add('removing');
 api('/api/unpair',{json:{token:tok},headers:{'X-Pair-Token':tok}})
@@ -1270,7 +1303,7 @@ closeAll();
 });
 };
 });
-$('devNote').textContent=S.devices.length?('Всего привязок: '+S.devices.length+(S.selectedDevice?' · выбрано 1':'')):'';
+$('devNote').textContent=S.devices.length?('Всего привязок: '+S.devices.length+' / '+MAX_DEVICES+(S.selectedDevice?' · активно 1':'')):'';
 }
 function loadDlInfo(){
 if(!S.url){renderDlPlaceholder('адрес сервера не задан');return;}
@@ -1372,6 +1405,7 @@ S.schedAction=btn.dataset.a;
 updateSchedulerUI();
 $('schedSubmit').onclick=function(){
 if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');return;}
+if(!S.selectedDevice){toast('warn','Нет выбранного устройства','Выберите устройство во вкладке «Устройства»');return;}
 var h=cl(+$('sH').value||0,0,23),m=cl(+$('sM').value||0,0,59);
 var msg=$('sMsg').value.trim();
 if(S.schedMode==='timer'){
@@ -1480,7 +1514,7 @@ $('wsBtn').onclick=function(){
 var items=[];
 if(!S.token){items.push({label:'Привязать устройство',fn:openPair});}
 else{
-items.push({info:'Текущее устройство: '+(S.host||'—')});
+items.push({info:'Активное устройство: '+(S.host||'—')});
 items.push('-');
 items.push({label:'Привязать ещё устройство',fn:openPair});
 items.push({label:'Отвязать текущее',danger:true,fn:doUnpair});
