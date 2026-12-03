@@ -14,16 +14,17 @@ const tokens = new Map();
 const commands = new Map();
 let cmdId = 1;
 
-// 🆕 ХРАНЕНИЕ СТАТИСТИКИ
+// Хранилище статистики и железа
 const history = {
-  hourly: {},      // "2024-01-15 14": { avgCpu, avgRam, maxCpu, maxRam, samples }
-  daily: {},       // "2024-01-15": { avgCpu, avgRam, maxCpu, maxRam, samples }
-  peaks: {         // Пиковые значения за всё время
+  hourly: {},
+  daily: {},
+  peaks: {
     cpu: { value: 0, process: '—', time: null },
     ram: { value: 0, process: '—', time: null },
     disk: { value: 0, process: '—', time: null },
     network: { rx: 0, tx: 0, time: null }
-  }
+  },
+  hardware: {}
 };
 
 // ============================================================
@@ -47,7 +48,7 @@ function log(method, url, status, extra = '') {
 // MIDDLEWARE
 // ============================================================
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '5mb' })); // Увеличен лимит для передачи данных о железе
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(__dirname));
 
@@ -113,7 +114,7 @@ async function getCityByIp(ip) {
 }
 
 // ============================================================
-// 🆕 ОБНОВЛЕНИЕ СТАТИСТИКИ (вызывается при каждом срезе)
+// ОБНОВЛЕНИЕ СТАТИСТИКИ
 // ============================================================
 function updateHistory(token, stats) {
   if (!stats || !stats.processes) return;
@@ -122,17 +123,22 @@ function updateHistory(token, stats) {
   const hourKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}`;
   const dayKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   
-  // Находим топ-процесс по CPU и RAM
   let topCpuProc = { name: '—', cpu: 0 };
   let topRamProc = { name: '—', ram: 0 };
+  let topDiskProc = { name: '—', disk: 0 };
+  let topNetProc = { name: '—', net: 0 };
+
   stats.processes.forEach(p => {
     if (p.cpu > topCpuProc.cpu) topCpuProc = { name: p.name, cpu: p.cpu };
     if (p.ram > topRamProc.ram) topRamProc = { name: p.name, ram: p.ram };
   });
-  
+
   // Почасовая статистика
   if (!history.hourly[hourKey]) {
-    history.hourly[hourKey] = { avgCpu: 0, avgRam: 0, maxCpu: 0, maxRam: 0, samples: 0, topCpuProc: '—', topRamProc: '—' };
+    history.hourly[hourKey] = { 
+      avgCpu: 0, avgRam: 0, maxCpu: 0, maxRam: 0, maxDisk: 0, maxNet: 0, samples: 0, 
+      topCpuProc: '—', topRamProc: '—', topDiskProc: '—', topNetProc: '—' 
+    };
   }
   const h = history.hourly[hourKey];
   h.avgCpu = (h.avgCpu * h.samples + stats.cpu) / (h.samples + 1);
@@ -140,9 +146,22 @@ function updateHistory(token, stats) {
   h.maxCpu = Math.max(h.maxCpu, stats.cpu);
   h.maxRam = Math.max(h.maxRam, stats.ram.used);
   h.samples++;
+  
   if (topCpuProc.cpu > 0) h.topCpuProc = topCpuProc.name;
   if (topRamProc.ram > 0) h.topRamProc = topRamProc.name;
   
+  if (stats.disk && stats.disk.used > h.maxDisk) {
+    h.maxDisk = stats.disk.used;
+    h.topDiskProc = 'Система';
+  }
+  if (stats.network) {
+    const netSpeed = (stats.network.rxSpeed || 0) + (stats.network.txSpeed || 0);
+    if (netSpeed > h.maxNet) {
+      h.maxNet = netSpeed;
+      h.topNetProc = 'Сеть';
+    }
+  }
+
   // Дневная статистика
   if (!history.daily[dayKey]) {
     history.daily[dayKey] = { avgCpu: 0, avgRam: 0, maxCpu: 0, maxRam: 0, samples: 0, peakCpuProc: '—', peakRamProc: '—' };
@@ -153,6 +172,7 @@ function updateHistory(token, stats) {
   d.maxCpu = Math.max(d.maxCpu, stats.cpu);
   d.maxRam = Math.max(d.maxRam, stats.ram.used);
   d.samples++;
+  
   if (topCpuProc.cpu > d.maxCpu * 0.9) d.peakCpuProc = topCpuProc.name;
   if (topRamProc.ram > d.maxRam * 0.9) d.peakRamProc = topRamProc.name;
   
@@ -174,6 +194,11 @@ function updateHistory(token, stats) {
     if (stats.network.txSpeed > history.peaks.network.tx) {
       history.peaks.network.tx = stats.network.txSpeed;
     }
+  }
+  
+  // Сохранение данных о железе
+  if (stats.hardware) {
+    history.hardware[token] = stats.hardware;
   }
 }
 
@@ -198,7 +223,7 @@ setInterval(() => {
     }
   }
   
-  // 🆕 Очистка старой статистики (старше 30 дней)
+  // Очистка старой статистики (старше 30 дней)
   const thirtyDaysAgo = now - 30 * 24 * 60 * 60 * 1000;
   Object.keys(history.hourly).forEach(key => {
     const keyDate = new Date(key + ':00:00');
@@ -260,14 +285,213 @@ app.get('/api/download', (req, res) => {
   });
 });
 
-// 🆕 ЭНДПОИНТ СТАТИСТИКИ
+app.post('/api/pair', (req, res) => {
+  const code = String(req.body.code || '');
+  if (!/^\d{6}$/.test(code)) {
+    log('POST', '/api/pair', 400, '(неверный код)');
+    return res.status(400).json({ status: 'error', message: 'Код должен быть 6 цифр' });
+  }
+
+  const p = pairs.get(code);
+  if (p && !p.confirmed) {
+    p.hostname = req.body.hostname || p.hostname;
+    p.createdAt = Date.now();
+    log('POST', '/api/pair', 200, `(обновлён ${code})`);
+  } else {
+    pairs.set(code, {
+      code,
+      hostname: req.body.hostname || 'unknown',
+      token: null,
+      confirmed: false,
+      createdAt: Date.now()
+    });
+    log('POST', '/api/pair', 200, `(код ${code} от ${req.body.hostname || 'unknown'})`);
+  }
+
+  res.json({ status: 'ok', code });
+});
+
+app.get('/api/pair/status', (req, res) => {
+  const code = String(req.query.code || '');
+  const p = pairs.get(code);
+
+  if (!p) {
+    log('GET', '/api/pair/status', 200, `(код ${code} не найден)`);
+    return res.json({ status: 'not_found' });
+  }
+  if (p.confirmed && p.token) {
+    log('GET', '/api/pair/status', 200, `(код ${code} подтверждён)`);
+    return res.json({ status: 'confirmed', token: p.token });
+  }
+
+  log('GET', '/api/pair/status', 200, `(код ${code} ожидает)`);
+  res.json({ status: 'pending' });
+});
+
+app.post('/api/confirm', (req, res) => {
+  const code = String(req.body.code || '').trim();
+
+  if (!/^\d{6}$/.test(code)) {
+    log('POST', '/api/confirm', 400, '(неверный формат)');
+    return res.status(400).json({ status: 'error', message: 'Код должен содержать ровно 6 цифр' });
+  }
+
+  const p = pairs.get(code);
+
+  if (!p) {
+    log('POST', '/api/confirm', 400, `(код ${code} не найден)`);
+    return res.status(400).json({ status: 'error', message: 'Код не найден или истёк. Запросите новый код в агенте.' });
+  }
+  if (p.confirmed) {
+    log('POST', '/api/confirm', 400, `(код ${code} уже использован)`);
+    return res.status(400).json({ status: 'error', message: 'Код уже использован' });
+  }
+
+  const token = generateToken();
+  p.token = token;
+  p.confirmed = true;
+
+  const ip = getClientIp(req);
+  tokens.set(token, {
+    code,
+    hostname: p.hostname,
+    stats: null,
+    lastSeen: Date.now(),
+    firstSeen: Date.now(),
+    createdAt: Date.now(),
+    ip,
+    userAgent: req.headers['user-agent'] || '—',
+    clientInfo: parseClientInfo(req.headers['user-agent']),
+    city: '—'
+  });
+  commands.set(token, []);
+
+  getCityByIp(ip).then(city => {
+    if (tokens.has(token)) tokens.get(token).city = city;
+  });
+
+  log('POST', '/api/confirm', 200, `(код ${code} -> токен ${token.slice(0, 12)}..., IP: ${ip})`);
+  res.json({ status: 'ok', token, hostname: p.hostname });
+});
+
+app.post('/api/stats', (req, res) => {
+  const token = getAuth(req);
+  if (!token || !tokens.has(token)) {
+    log('POST', '/api/stats', 401, '(нет токена)');
+    return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
+  }
+
+  const d = tokens.get(token);
+  d.stats = req.body;
+  d.hostname = (req.body && req.body.hostname) || d.hostname;
+  d.lastSeen = Date.now();
+
+  // Обновляем статистику и кэш железа
+  updateHistory(token, req.body);
+
+  const newIp = getClientIp(req);
+  if (newIp !== d.ip) {
+    d.ip = newIp;
+    getCityByIp(newIp).then(city => { if (tokens.has(token)) tokens.get(token).city = city; });
+  }
+  if (req.headers['user-agent']) {
+    d.userAgent = req.headers['user-agent'];
+    d.clientInfo = parseClientInfo(req.headers['user-agent']);
+  }
+
+  log('POST', '/api/stats', 200, `(устройство ${d.hostname})`);
+  res.json({ status: 'ok', received: true });
+});
+
+app.get('/api/stats', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  const token = getAuth(req);
+  if (!token || !tokens.has(token)) {
+    log('GET', '/api/stats', 401, '(нет токена)');
+    return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
+  }
+
+  const d = tokens.get(token);
+  d.lastSeen = Date.now();
+
+  if (!d.stats) {
+    log('GET', '/api/stats', 200, `(устройство ${d.hostname}, ожидание)`);
+    return res.json({ status: 'waiting', message: 'Агент ещё не прислал данные' });
+  }
+
+  log('GET', '/api/stats', 200, `(устройство ${d.hostname})`);
+  res.json(d.stats);
+});
+
+app.get('/api/devices', (req, res) => {
+  const token = getAuth(req);
+  if (!token || !tokens.has(token)) {
+    log('GET', '/api/devices', 401, '(нет токена)');
+    return res.status(401).json({ status: 'error', message: 'Нет доступа' });
+  }
+
+  const now = Date.now();
+  const devices = Array.from(tokens, ([tok, d]) => ({
+    token: tok,
+    hostname: d.hostname,
+    code: d.code,
+    os: d.stats ? d.stats.os : '—',
+    arch: d.stats ? d.stats.arch : '—',
+    lastSeen: d.lastSeen,
+    firstSeen: d.firstSeen || d.createdAt,
+    hasStats: !!d.stats,
+    online: now - d.lastSeen < 60000,
+    ip: d.ip || '—',
+    browser: (d.clientInfo && d.clientInfo.browser) || '—',
+    clientOs: (d.clientInfo && d.clientInfo.os) || '—',
+    device: (d.clientInfo && d.clientInfo.device) || 'ПК',
+    city: d.city || '—',
+    userAgent: (d.userAgent || '—').slice(0, 120)
+  }));
+
+  log('GET', '/api/devices', 200, `(${devices.length} устройств)`);
+  res.json(devices);
+});
+
+app.get('/api/clients', (req, res) => {
+  const token = getAuth(req);
+  if (!token || !tokens.has(token)) {
+    log('GET', '/api/clients', 401, '(нет токена)');
+    return res.status(401).json({ status: 'error', message: 'Нет доступа' });
+  }
+
+  const d = tokens.get(token);
+  const clients = [];
+
+  if (d) {
+    clients.push({
+      token: token,
+      ip: d.ip || '—',
+      browser: (d.clientInfo && d.clientInfo.browser) || '—',
+      clientOs: (d.clientInfo && d.clientInfo.os) || '—',
+      device: (d.clientInfo && d.clientInfo.device) || 'ПК',
+      city: d.city || '—',
+      userAgent: (d.userAgent || '—').slice(0, 200),
+      firstSeen: d.firstSeen || d.createdAt,
+      lastSeen: d.lastSeen,
+      hostname: d.hostname,
+      online: Date.now() - d.lastSeen < 60000,
+      isCurrent: true
+    });
+  }
+
+  log('GET', '/api/clients', 200, `(${clients.length} клиентов)`);
+  res.json(clients);
+});
+
+// Эндпоинт статистики
 app.get('/api/history', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
     return res.status(401).json({ status: 'error', message: 'Нет доступа' });
   }
   
-  const period = req.query.period || 'day'; // day, week, month, all
+  const period = req.query.period || 'day';
   const now = new Date();
   let filteredHourly = {};
   let filteredDaily = {};
@@ -311,185 +535,25 @@ app.get('/api/history', (req, res) => {
   });
 });
 
-app.post('/api/pair', (req, res) => {
-  const code = String(req.body.code || '');
-  if (!/^\d{6}$/.test(code)) {
-    return res.status(400).json({ status: 'error', message: 'Код должен быть 6 цифр' });
-  }
-
-  const p = pairs.get(code);
-  if (p && !p.confirmed) {
-    p.hostname = req.body.hostname || p.hostname;
-    p.createdAt = Date.now();
-  } else {
-    pairs.set(code, {
-      code,
-      hostname: req.body.hostname || 'unknown',
-      token: null,
-      confirmed: false,
-      createdAt: Date.now()
-    });
-  }
-
-  res.json({ status: 'ok', code });
-});
-
-app.get('/api/pair/status', (req, res) => {
-  const code = String(req.query.code || '');
-  const p = pairs.get(code);
-
-  if (!p) return res.json({ status: 'not_found' });
-  if (p.confirmed && p.token) return res.json({ status: 'confirmed', token: p.token });
-
-  res.json({ status: 'pending' });
-});
-
-app.post('/api/confirm', (req, res) => {
-  const code = String(req.body.code || '').trim();
-
-  if (!/^\d{6}$/.test(code)) {
-    return res.status(400).json({ status: 'error', message: 'Код должен содержать ровно 6 цифр' });
-  }
-
-  const p = pairs.get(code);
-
-  if (!p) {
-    return res.status(400).json({ status: 'error', message: 'Код не найден или истёк' });
-  }
-  if (p.confirmed) {
-    return res.status(400).json({ status: 'error', message: 'Код уже использован' });
-  }
-
-  const token = generateToken();
-  p.token = token;
-  p.confirmed = true;
-
-  const ip = getClientIp(req);
-  tokens.set(token, {
-    code,
-    hostname: p.hostname,
-    stats: null,
-    lastSeen: Date.now(),
-    firstSeen: Date.now(),
-    createdAt: Date.now(),
-    ip,
-    userAgent: req.headers['user-agent'] || '—',
-    clientInfo: parseClientInfo(req.headers['user-agent']),
-    city: '—'
-  });
-  commands.set(token, []);
-
-  getCityByIp(ip).then(city => {
-    if (tokens.has(token)) tokens.get(token).city = city;
-  });
-
-  res.json({ status: 'ok', token, hostname: p.hostname });
-});
-
-app.post('/api/stats', (req, res) => {
-  const token = getAuth(req);
-  if (!token || !tokens.has(token)) {
-    return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
-  }
-
-  const d = tokens.get(token);
-  d.stats = req.body;
-  d.hostname = (req.body && req.body.hostname) || d.hostname;
-  d.lastSeen = Date.now();
-
-  // 🆕 Обновляем статистику
-  updateHistory(token, req.body);
-
-  const newIp = getClientIp(req);
-  if (newIp !== d.ip) {
-    d.ip = newIp;
-    getCityByIp(newIp).then(city => { if (tokens.has(token)) tokens.get(token).city = city; });
-  }
-  if (req.headers['user-agent']) {
-    d.userAgent = req.headers['user-agent'];
-    d.clientInfo = parseClientInfo(req.headers['user-agent']);
-  }
-
-  res.json({ status: 'ok', received: true });
-});
-
-app.get('/api/stats', (req, res) => {
-  res.setHeader('Cache-Control', 'no-cache');
-  const token = getAuth(req);
-  if (!token || !tokens.has(token)) {
-    return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
-  }
-
-  const d = tokens.get(token);
-  d.lastSeen = Date.now();
-
-  if (!d.stats) {
-    return res.json({ status: 'waiting', message: 'Агент ещё не прислал данные' });
-  }
-
-  res.json(d.stats);
-});
-
-app.get('/api/devices', (req, res) => {
+// Эндпоинт железа
+app.get('/api/hardware', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
     return res.status(401).json({ status: 'error', message: 'Нет доступа' });
   }
-
-  const now = Date.now();
-  const devices = Array.from(tokens, ([tok, d]) => ({
-    token: tok,
-    hostname: d.hostname,
-    code: d.code,
-    os: d.stats ? d.stats.os : '—',
-    arch: d.stats ? d.stats.arch : '—',
-    lastSeen: d.lastSeen,
-    firstSeen: d.firstSeen || d.createdAt,
-    hasStats: !!d.stats,
-    online: now - d.lastSeen < 60000,
-    ip: d.ip || '—',
-    browser: (d.clientInfo && d.clientInfo.browser) || '—',
-    clientOs: (d.clientInfo && d.clientInfo.os) || '—',
-    device: (d.clientInfo && d.clientInfo.device) || 'ПК',
-    city: d.city || '—',
-    userAgent: (d.userAgent || '—').slice(0, 120)
-  }));
-
-  res.json(devices);
-});
-
-app.get('/api/clients', (req, res) => {
-  const token = getAuth(req);
-  if (!token || !tokens.has(token)) {
-    return res.status(401).json({ status: 'error', message: 'Нет доступа' });
+  
+  const hw = history.hardware[token];
+  if (!hw) {
+    return res.json({ status: 'waiting', message: 'Агент ещё не прислал данные о железе' });
   }
-
-  const d = tokens.get(token);
-  const clients = [];
-
-  if (d) {
-    clients.push({
-      token: token,
-      ip: d.ip || '—',
-      browser: (d.clientInfo && d.clientInfo.browser) || '—',
-      clientOs: (d.clientInfo && d.clientInfo.os) || '—',
-      device: (d.clientInfo && d.clientInfo.device) || 'ПК',
-      city: d.city || '—',
-      userAgent: (d.userAgent || '—').slice(0, 200),
-      firstSeen: d.firstSeen || d.createdAt,
-      lastSeen: d.lastSeen,
-      hostname: d.hostname,
-      online: Date.now() - d.lastSeen < 60000,
-      isCurrent: true
-    });
-  }
-
-  res.json(clients);
+  
+  res.json(hw);
 });
 
 app.post('/api/command', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
+    log('POST', '/api/command', 401, '(нет токена)');
     return res.status(401).json({ status: 'error', message: 'Устройство не привязано' });
   }
 
@@ -499,6 +563,7 @@ app.post('/api/command', (req, res) => {
   const isTimer = /^timer:\d+$/.test(cmd);
 
   if (allowed.indexOf(cmd) < 0 && !isTimer) {
+    log('POST', '/api/command', 400, `(неизвестная команда ${cmd})`);
     return res.status(400).json({ status: 'error', message: 'Неизвестная команда' });
   }
 
@@ -515,6 +580,8 @@ app.post('/api/command', (req, res) => {
 
   commands.get(token).push(item);
 
+  const d = tokens.get(token);
+  log('POST', '/api/command', 200, `(устройство ${d.hostname} -> ${cmd}${message ? ' · ' + message : ''})`);
   res.json({ status: 'ok', id: item.id });
 });
 
@@ -553,6 +620,7 @@ app.post('/api/commands/ack', (req, res) => {
 app.post('/api/unpair', (req, res) => {
   const token = getAuth(req);
   if (!token || !tokens.has(token)) {
+    log('POST', '/api/unpair', 400, '(токен не найден)');
     return res.status(400).json({ status: 'error', message: 'Токен не найден' });
   }
 
@@ -563,6 +631,7 @@ app.post('/api/unpair', (req, res) => {
 
   tokens.delete(token);
   commands.delete(token);
+  delete history.hardware[token];
 
   log('POST', '/api/unpair', 200, `(устройство ${d.hostname} отвязано)`);
   res.json({ status: 'ok', message: 'Устройство отвязано' });
@@ -605,7 +674,7 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 const server = app.listen(PORT, () => {
   console.log('');
   console.log('╔══════════════════════════════════════════╗');
-  console.log('║   ChanceS Stats API Server v1.2.0        ║');
+  console.log('║   ChanceS Stats API Server v1.3.0        ║');
   console.log('╠══════════════════════════════════════════╣');
   console.log(`║   Порт: ${String(PORT).padEnd(33)}║`);
   console.log(`║   Адрес: http://localhost:${PORT}          ║`);
@@ -615,5 +684,5 @@ const server = app.listen(PORT, () => {
   console.log('[INFO] Панель: http://localhost:' + PORT + '/');
   console.log('[INFO] Загрузка агента: ' + GITHUB_RELEASE_URL);
   console.log('[INFO] Команды: shutdown, restart, sleep, lock, ping, custom, notify, wake, dnd_on, dnd_off, timer:<сек>');
-  console.log('[INFO] Эндпоинты: /api/health, /api/download, /api/pair, /api/confirm, /api/stats, /api/devices, /api/clients, /api/command, /api/commands, /api/unpair, /api/history');
+  console.log('[INFO] Эндпоинты: /api/health, /api/download, /api/pair, /api/confirm, /api/stats, /api/devices, /api/clients, /api/history, /api/hardware, /api/command, /api/commands, /api/unpair');
 });
