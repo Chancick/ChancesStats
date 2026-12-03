@@ -252,7 +252,7 @@ font-size:10.5px;font-weight:600;color:var(--ink2);flex-shrink:0}
 .tx-r span{color:var(--mute)}
 .tx-r b{font-weight:500;text-align:right;word-break:break-word}
 .badge{display:inline-block;padding:3px 9px;border-radius:6px;background:#232323;border:1px solid var(--line2);font-size:10.5px;font-weight:500}
-.badge.ok{background:rgba(228,228,231,.12);border-color:rgba(228,228,231,.3);color:var(--acc)}
+.badge.ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:#22c55e}
 .badge.wr{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.3);color:var(--warn)}
 .badge.bd{background:rgba(161,161,170,.12);border-color:rgba(161,161,170,.3);color:var(--down)}
 .badge.in{background:rgba(148,163,184,.12);border-color:rgba(148,163,184,.3);color:var(--info)}
@@ -300,17 +300,14 @@ tbody tr:last-child td{border-bottom:none}
 .grip{color:#3f3f46;font-size:12px;cursor:grab}
 .mini{height:4px;background:#262626;border-radius:2px;overflow:hidden;width:64px;margin-top:5px}
 .mini i{display:block;height:100%;background:var(--ink2);border-radius:2px}
-.cb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;border:2px solid #3f3f46;background:#1a1a1a;cursor:pointer;position:relative;vertical-align:middle;transition:.2s}
+.cb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:4px;border:1px solid #3f3f46;background:#1a1a1a;cursor:pointer;position:relative;vertical-align:middle;transition:.14s}
 .cb:checked{background:var(--acc);border-color:var(--acc)}
-.cb:checked::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#0a0a0a}
+.cb:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#0a0a0a}
 .st{display:inline-block;padding:3px 9px;border-radius:6px;font-size:10.5px;font-weight:500}
-.st.ok{background:rgba(228,228,231,.12);color:var(--acc)}
+.st.ok{background:rgba(34,197,94,.12);color:#22c55e}
 .st.wr{background:rgba(251,191,36,.12);color:var(--warn)}
 .st.bd{background:rgba(161,161,170,.12);color:var(--down)}
 .st.id{background:#232323;color:var(--mute)}
-.st.approved{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
-.st.system{background:rgba(148,163,184,.1);color:#94a3b8;border:1px solid rgba(148,163,184,.2)}
-.st.suspicious{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.3);font-weight:600}
 .empty{padding:38px 24px;text-align:center;color:var(--dim);font-size:12.5px;line-height:1.6}
 .empty b{display:block;color:var(--ink2);font-size:13.5px;font-weight:600;margin-bottom:6px}
 .empty .btn{margin-top:14px}
@@ -325,7 +322,7 @@ tbody tr:last-child td{border-bottom:none}
 .ev-t{font-size:11px;color:var(--dim);white-space:nowrap}
 .ev button{background:none;border:none;color:var(--dim);font-size:11px;padding:4px 7px;border-radius:6px;min-height:36px;min-width:36px}
 .ev button:hover{background:#232323;color:var(--ink)}
-.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--gap)}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--gap)}
 .acard{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:var(--pad)}
 .acard h3{font-size:13px;font-weight:600;margin-bottom:3px}
 .acard .s{font-size:11.5px;color:var(--mute);margin-bottom:14px}
@@ -342,15 +339,12 @@ tbody tr:last-child td{border-bottom:none}
 .note{border:1px solid var(--line);border-left:2px solid var(--info);border-radius:10px;padding:13px 15px;background:#121212;font-size:11.5px;color:var(--mute);line-height:1.6}
 .note b{color:var(--ink2)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--gap)}
-.dcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:var(--pad);transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;cursor:pointer}
-.dcard::before{content:'';position:absolute;inset:-1px;border-radius:var(--rad);border:2px solid transparent;transition:all .3s ease;pointer-events:none}
+.dcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:var(--pad);transition:.3s ease;position:relative}
 .dcard.removing{opacity:0;transform:translateX(30px);pointer-events:none}
 .dcard.selected{border-color:var(--acc);background:rgba(228,228,231,.04)}
-.dcard.selected::before{border-color:var(--acc);animation:pulse-border 2s ease-in-out infinite}
-.dcard.selected.main{border-color:var(--acc);background:rgba(228,228,231,.07);box-shadow:0 0 0 1px var(--acc) inset, 0 8px 24px rgba(228,228,231,.1)}
-.dcard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
-.dcard.selected:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(228,228,231,.15)}
-@keyframes pulse-border{0%,100%{border-color:var(--acc);opacity:1}50%{border-color:rgba(228,228,231,.5);opacity:.7}}
+.dcard.selected.main{border-color:var(--acc);background:rgba(228,228,231,.07);box-shadow:0 0 0 1px var(--acc) inset}
+.select-cb{position:absolute;top:12px;right:12px;width:22px;height:22px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}
+.select-cb input{width:18px;height:18px;cursor:pointer}
 .main-badge{position:absolute;top:12px;left:12px;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#0a0a0a;background:var(--acc);padding:3px 7px;border-radius:5px;z-index:2}
 .dcard .top{display:flex;align-items:center;gap:11px;margin-bottom:14px}
 .dcard .di{width:38px;height:38px;border-radius:11px;background:#232323;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:17px}
@@ -536,6 +530,37 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 .cmdgrid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Состояние ПК */
+.pc-state{padding:14px 16px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;gap:14px;margin-bottom:var(--gap)}
+.pc-state.ok{background:rgba(34,197,94,.06);border-color:rgba(34,197,94,.25)}
+.pc-state.warn{background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.3)}
+.pc-state.danger{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.4);animation:pulse-danger 2s ease-in-out infinite}
+@keyframes pulse-danger{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.3)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+.pc-state .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.pc-state.ok .dot{background:#22c55e}
+.pc-state.warn .dot{background:var(--warn)}
+.pc-state.danger .dot{background:#ef4444}
+.pc-state .txt{flex:1;min-width:0}
+.pc-state .txt b{display:block;font-size:13px;font-weight:600}
+.pc-state .txt span{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.pc-state.danger .txt b{color:#f87171}
+.pc-state.warn .txt b{color:var(--warn)}
+
+/* Метки процессов */
+.proc-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;margin-left:8px;cursor:default}
+.proc-tag.suspicious{background:rgba(239,68,68,.15);color:#f87171}
+.proc-tag.verified{background:rgba(34,197,94,.15);color:#22c55e}
+.proc-tag.remove{background:rgba(161,161,170,.15);color:#a1a1aa;cursor:pointer}
+.proc-tag.remove:hover{background:rgba(161,161,170,.25)}
+
+/* Железо */
+.hw-section{margin-bottom:20px}
+.hw-section h4{font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.hw-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+.hw-item:last-child{border-bottom:none}
+.hw-item .label{color:var(--mute)}
+.hw-item .value{color:var(--ink);font-weight:500;text-align:right;max-width:60%;word-break:break-word}
 </style>
 </head>
 <body>
@@ -564,6 +589,7 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 <a data-p="processes"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg><span>Процессы</span></a>
 <a data-p="analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Аналитика</span></a>
 <a data-p="statistics"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg><span>Статистика</span></a>
+<a data-p="hardware"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg><span>Железо</span></a>
 <a data-p="control"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="3"/><path d="M7 12h3M8.5 10.5v3M16 11.5h.01M18.5 14h.01"/></svg><span>Управление</span></a>
 <a data-p="devices"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M5 18h8"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></svg><span>Устройства</span><em class="nbadge hide" id="devBadge">0</em></a>
 <a data-p="events"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Журнал</span><em class="nbadge hide" id="evBadge">0</em></a>
@@ -581,7 +607,7 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 <div class="upd">
 <div class="tag">ВЕРСИЯ 2.7.5</div>
 <b>Что нового</b>
-<p>Статистика за день/неделю/месяц, пиковые значения, топ нагрузок.</p>
+<p>Статистика, состояние ПК, железо, метки процессов.</p>
 <button id="updBtn">Открыть статистику</button>
 </div>
 <div class="side-links">
@@ -718,6 +744,13 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 </div>
 <button class="btn sm" id="statRefresh">↻ Обновить</button>
 </div>
+<div class="pc-state ok" id="pcState">
+<div class="dot"></div>
+<div class="txt">
+<b id="pcStateTitle">Загрузка нормальная</b>
+<span id="pcStateDesc">Средняя нагрузка CPU: 0%</span>
+</div>
+</div>
 <div class="agrid" id="peakCards">
 <div class="acard">
 <h3>Пик CPU</h3>
@@ -764,28 +797,49 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 <div class="chips" id="topMetric" style="margin-bottom:12px">
 <button class="chip on" data-m="cpu">По CPU</button>
 <button class="chip" data-m="ram">По ОЗУ</button>
+<button class="chip" data-m="disk">По Диску</button>
+<button class="chip" data-m="net">По Сети</button>
 </div>
 <div id="topProcesses"></div>
 </div>
 </div>
-<div class="acard" style="margin-top:var(--gap)">
-<h3>Статистика по дням</h3>
-<div class="s" id="statDailySub">Средние и пиковые значения за каждый день</div>
-<div class="tbl-wrap" style="margin-top:14px">
-<table>
-<thead>
-<tr>
-<th>Дата</th>
-<th>Средний CPU</th>
-<th>Пик CPU</th>
-<th>Средняя ОЗУ</th>
-<th>Пик ОЗУ</th>
-<th>Топ процесс</th>
-</tr>
-</thead>
-<tbody id="dailyStats"></tbody>
-</table>
+</section>
+<section class="page" id="p-hardware">
+<div class="acard">
+<h3>Процессор</h3>
+<div class="hw-section" id="hwCpu"></div>
 </div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>Оперативная память</h3>
+<div class="hw-section" id="hwRam"></div>
+</div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>Накопители</h3>
+<div class="hw-section" id="hwDisk"></div>
+</div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>Дисплей</h3>
+<div class="hw-section" id="hwDisplay"></div>
+</div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>Аудио</h3>
+<div class="hw-section" id="hwAudio"></div>
+</div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>Сеть и WiFi</h3>
+<div class="hw-section" id="hwNetwork"></div>
+</div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>USB и порты</h3>
+<div class="hw-section" id="hwPorts"></div>
+</div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>Графика</h3>
+<div class="hw-section" id="hwGpu"></div>
+</div>
+<div class="acard" style="margin-top:var(--gap)">
+<h3>Система</h3>
+<div class="hw-section" id="hwSystem"></div>
 </div>
 </section>
 <section class="page" id="p-control">
@@ -834,7 +888,7 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 <div class="acard" style="margin-top:var(--gap)"><h3>Как это работает</h3><div class="s">очередь команд на сервере</div>
 <div class="note">Панель делает <b>POST /api/command</b> с заголовком <b>X-Pair-Token</b>. Сервер кладёт команду в очередь устройства,
 агент забирает её через <b>GET /api/commands</b> каждые 3 секунды, исполняет и подтверждает через <b>POST /api/commands/ack</b>.
-<b>Команды отправляются выбранному устройству</b> (во вкладке «Устройства» выберите нужное).</div></div>
+<b>Команды отправляются всем выбранным устройствам</b> (во вкладке «Устройства» поставьте галочки напротив нужных).</div></div>
 </section>
 <section class="page" id="p-devices">
 <div class="tools">
@@ -963,14 +1017,14 @@ body.compact .nbadge{position:static;margin-left:auto;padding:1px 6px;width:auto
 (function(){
 'use strict';
 var R=document.documentElement;
-var POLL_MS=1000,DEV_MS=20000,HIST_MAX=120,MAX_DEVICES=10;
+var POLL_MS=1000,DEV_MS=20000,HIST_MAX=120;
 var GB=1073741824,TB=1099511627776;
 var S={
 url:'',token:null,host:null,stats:null,prev:null,
 hist:{t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]},
 devices:[],events:[],views:[],pinned:[],hidden:[],
 alarms:[],
-selectedDevice:null,
+selectedDevices:[],
 online:false,lastOk:0,lastErr:null,polling:true,busy:false,
 page:'overview',mainMetric:'cpu',tpMetric:'cpu',
 query:'',filter:'all',sortK:'cpu',sortD:-1,
@@ -979,10 +1033,11 @@ chartType:'area',grid:true,axis:true,seconds:true,sound:false,
 timerEnd:0,errStreak:0,devBusy:false,
 dlInfo:null,schedMode:'timer',schedAction:'ping',
 lastAlarmCheck:'',
-lastCmdTime:0,
 statPeriod:'day',
 topMetric:'cpu',
-statData:null
+statData:null,
+hardwareData:null,
+pcLoadHistory:[]
 };
 var METRICS={
 cpu:{label:'ЦП',unit:'%',color:'#e4e4e7',fixed:100,dec:1,get:function(s){return num(s.cpu);}},
@@ -998,8 +1053,9 @@ overview:['Обзор','Данные поступают напрямую с аг
 processes:['Процессы','Топ-25 процессов из последнего среза агента'],
 analytics:['Аналитика','История срезов, накопленная в этой сессии'],
 statistics:['Статистика','Пиковые значения и активность за период'],
+hardware:['Железо','Полная информация о комплектующих'],
 control:['Управление','Команды уходят агенту через очередь сервера'],
-devices:['Устройства','Выберите одно устройство для работы'],
+devices:['Устройства','Выберите устройства для работы'],
 events:['Журнал','Реальные события этой сессии'],
 download:['Скачать агент','Загрузка клиента с GitHub Release']
 };
@@ -1043,53 +1099,43 @@ else if(S.token&&o.auth!==false)headers['X-Pair-Token']=S.token;
 return fetch(S.url.replace(/\/+$/,'')+pathname,{method:o.method||'GET',headers:headers,body:o.body,signal:ctrl?ctrl.signal:undefined})
 .then(function(r){clearTimeout(to);return r.text().then(function(t){var data=null;try{data=t?JSON.parse(t):null;}catch(e){data=null;}if(!r.ok){var er=new Error((data&&(data.message||data.error))||('HTTP '+r.status));er.status=r.status;throw er;}return data;});},function(e){clearTimeout(to);throw e;});
 }
-function normalizeStats(j){
-if(!j||typeof j!=='object')return null;
-if(typeof j.cpu!=='number'&&!(j.ram&&typeof j.ram.total==='number'))return null;
-return{
-timestamp:num(j.timestamp)||Date.now(),
-hostname:j.hostname||'—',
-os:j.os||'—',
-arch:j.arch||'—',
-cpu:num(j.cpu),
-ram:{total:num(j.ram&&j.ram.total),used:num(j.ram&&j.ram.used)},
-disk:{total:num(j.disk&&j.disk.total),used:num(j.disk&&j.disk.used),free:num(j.disk&&j.disk.free)},
-network:{rxSpeed:num(j.network&&j.network.rxSpeed),txSpeed:num(j.network&&j.network.txSpeed),rxTotal:num(j.network&&j.network.rxTotal),txTotal:num(j.network&&j.network.txTotal)},
-processes:Array.isArray(j.processes)?j.processes.map(function(p,i){
-return{
-key:String(p.pid||'')+'|'+String(p.name||i),
-name:String(p.name||'—'),
-pid:String(p.pid||'—'),
-cpu:num(p.cpu),
-ram:num(p.ram),
-suspicious:!!p.suspicious,
-status:p.status||'unknown'
-};
-}):[],
-warnings:Array.isArray(j.warnings)?j.warnings:[]
-};
+function normalizeStats(j){if(!j||typeof j!=='object')return null;if(typeof j.cpu!=='number'&&!(j.ram&&typeof j.ram.total==='number'))return null;return{timestamp:num(j.timestamp)||Date.now(),hostname:j.hostname||'—',os:j.os||'—',arch:j.arch||'—',cpu:num(j.cpu),ram:{total:num(j.ram&&j.ram.total),used:num(j.ram&&j.ram.used)},disk:{total:num(j.disk&&j.disk.total),used:num(j.disk&&j.disk.used),free:num(j.disk&&j.disk.free)},network:{rxSpeed:num(j.network&&j.network.rxSpeed),txSpeed:num(j.network&&j.network.txSpeed),rxTotal:num(j.network&&j.network.rxTotal),txTotal:num(j.network&&j.network.txTotal)},processes:Array.isArray(j.processes)?j.processes.map(function(p,i){return{key:String(p.pid||'')+'|'+String(p.name||i),name:String(p.name||'—'),pid:String(p.pid||'—'),cpu:num(p.cpu),ram:num(p.ram),suspicious:!!p.suspicious};}):[]};}
+function getActiveToken(){
+if(S.selectedDevices&&S.selectedDevices.length){
+return S.selectedDevices[0];
 }
-function switchToDevice(token){
-if(S.selectedDevice===token)return;
-var dev=S.devices.filter(function(d){return d.token===token;})[0];
-if(!dev)return;
-S.selectedDevice=token;
-S.token=token;
-S.host=dev.hostname;
-S.stats=null;
-S.prev=null;
-S.online=false;
-S.errStreak=0;
-S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};
-lset('cs_token',token);
-lset('cs_selected_device',token);
-logEv('link','Переключение устройства',dev.hostname);
-toast('info','Устройство переключено',dev.hostname+' · статистика очищена');
-renderAll();
-poll(true);
+return S.token;
+}
+function getSelectedDevices(){
+if(!S.selectedDevices||!S.selectedDevices.length){
+if(S.token){
+var cur=S.devices.filter(function(d){return d.token===S.token;})[0];
+return cur?[cur]:[];
+}
+return [];
+}
+return S.devices.filter(function(d){return S.selectedDevices.indexOf(d.token)>-1;});
+}
+function toggleDeviceSelection(token){
+if(!S.selectedDevices)S.selectedDevices=[];
+var idx=S.selectedDevices.indexOf(token);
+if(idx>-1){
+S.selectedDevices.splice(idx,1);
+}else{
+S.selectedDevices.push(token);
+}
+lset('cs_selected',JSON.stringify(S.selectedDevices));
+}
+function selectAllDevices(){
+S.selectedDevices=S.devices.map(function(d){return d.token;});
+lset('cs_selected',JSON.stringify(S.selectedDevices));
+}
+function clearSelection(){
+S.selectedDevices=[];
+lset('cs_selected','[]');
 }
 function poll(force){
-var tok=S.token;
+var tok=getActiveToken();
 if(!tok){S.stats=null;S.online=false;renderAll();return Promise.resolve();}
 if(S.busy)return Promise.resolve();
 if(!S.polling&&!force)return Promise.resolve();
@@ -1100,22 +1146,24 @@ var st=normalizeStats(j);
 if(!st){S.online=false;S.lastErr='нет данных';setLive('wait','ждём данные агента');renderAll();return;}
 S.prev=S.stats;S.stats=st;S.host=st.hostname;S.online=true;S.lastOk=Date.now();S.lastErr=null;
 if(S.errStreak>0){logEv('info','Связь восстановлена','Данные снова поступают с '+st.hostname);S.errStreak=0;}
-if(st.warnings&&st.warnings.length>0){
-st.warnings.forEach(function(w){
-logEv('err','Внимание агента',w);
-toast('warn','Внимание!',w);
-});
-}
-pushHist(st);setLive('on','обновлено '+ago(S.lastOk));renderAll();
+pushHist(st);
+S.pcLoadHistory.push({time:Date.now(),cpu:st.cpu,ram:st.ram.total?st.ram.used/st.ram.total*100:0});
+if(S.pcLoadHistory.length>3600)S.pcLoadHistory.shift();
+setLive('on','обновлено '+ago(S.lastOk));renderAll();
 })
 .catch(function(e){
 if(e.status===401){
+if(S.selectedDevices.indexOf(tok)>-1){
+S.selectedDevices=S.selectedDevices.filter(function(t){return t!==tok;});
+lset('cs_selected',JSON.stringify(S.selectedDevices));
+toast('warn','Устройство отвязано','Токен '+tok.slice(0,8)+'… больше недействителен');
+logEv('link','Устройство отвязано удалённо','Токен '+tok.slice(0,8)+'…');
+}
 if(tok===S.token){
 S.token=null;S.host=null;S.stats=null;S.devices=[];S.online=false;
-S.selectedDevice=null;
+S.selectedDevices=[];
 S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};
-ldel('cs_token');ldel('cs_selected_device');setLive('off','нет привязки');
-toast('warn','Устройство отвязано','Токен больше недействителен');
+ldel('cs_token');lset('cs_selected','[]');setLive('off','нет привязки');
 }
 renderAll();badges();
 return;
@@ -1130,6 +1178,7 @@ function pushHist(st){var h=S.hist;h.t.push(st.timestamp||Date.now());h.cpu.push
 function loadDevices(){
 if(!S.token||S.devBusy)return Promise.resolve();
 S.devBusy=true;
+var prevHostnames=S.devices.map(function(d){return d.hostname;});
 return api('/api/devices?token='+encodeURIComponent(S.token))
 .then(function(j){
 var newDevices=Array.isArray(j)?j.map(function(d){
@@ -1138,28 +1187,28 @@ lastSeen:num(d.lastSeen),online:!!d.online,hasStats:!!d.hasStats,
 ip:d.ip||'—',browser:d.browser||'—',clientOs:d.clientOs||'—',
 device:d.device||'ПК',city:d.city||'—'};
 }):[];
-if(newDevices.length>MAX_DEVICES){
-newDevices=newDevices.slice(0,MAX_DEVICES);
+var newHostnames=newDevices.map(function(d){return d.hostname;});
+var newTokens=newDevices.map(function(d){return d.token;});
+prevHostnames.forEach(function(h){
+if(newHostnames.indexOf(h)<0){
+toast('warn','Устройство отвязано',h+' больше не в списке');
+logEv('link','Устройство отвязано',h);
 }
+});
+S.selectedDevices=(S.selectedDevices||[]).filter(function(t){return newTokens.indexOf(t)>-1;});
+lset('cs_selected',JSON.stringify(S.selectedDevices));
 S.devices=newDevices;
-if(S.selectedDevice){
-var exists=S.devices.filter(function(d){return d.token===S.selectedDevice;})[0];
-if(!exists){
-S.selectedDevice=null;
-ldel('cs_selected_device');
-}
-}
 badges();if(S.page==='devices')renderDevices();
-$('devNote').textContent=S.devices.length?('Всего привязок: '+S.devices.length+' / '+MAX_DEVICES+(S.selectedDevice?' · активно 1':'')):'';
+$('devNote').textContent=S.devices.length?('Всего привязок: '+S.devices.length+(S.selectedDevices.length?' · выбрано '+S.selectedDevices.length:'')):'';
 })
 .catch(function(e){
 if(e.status===401){
 toast('warn','Устройство отвязано','Токен больше недействителен');
 logEv('link','Устройство отвязано удалённо','Токен недействителен');
 S.token=null;S.host=null;S.stats=null;S.devices=[];S.online=false;
-S.selectedDevice=null;
+S.selectedDevices=[];
 S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};
-ldel('cs_token');ldel('cs_selected_device');setLive('off','нет привязки');renderAll();badges();
+ldel('cs_token');lset('cs_selected','[]');setLive('off','нет привязки');renderAll();badges();
 }else{
 $('devNote').textContent='Список недоступен: '+(e.message||'ошибка');
 }
@@ -1169,80 +1218,59 @@ $('devNote').textContent='Список недоступен: '+(e.message||'ош
 function setLive(state,txt){
 var d=$('liveDot');d.className=state==='on'?'on':'';
 d.style.background=state==='on'?'var(--acc)':(state==='err'?'var(--down)':(state==='wait'?'var(--warn)':'var(--dim)'));
-$('liveTxt').textContent=txt;
+var selCount=S.selectedDevices?S.selectedDevices.length:0;
+var prefix=selCount>1?selCount+' устр. · ':'';
+$('liveTxt').textContent=prefix+txt;
 $('scDot').className=state==='on'?'on':'';
 $('scState').textContent=!S.token?'агент не привязан':(state==='on'?'агент на связи':(state==='err'?'нет связи':'ожидание данных'));
 }
 var codeInputs=[];
 function openPair(){codeInputs.forEach(function(i){i.value='';i.classList.remove('err');});pairMsg('Ожидаем код','');openDrawer('pairDrawer');setTimeout(function(){codeInputs[0].focus();},120);}
 function pairMsg(t,cls){var m=$('pairMsg');m.textContent=t;m.className='pair-msg'+(cls?' '+cls:'');}
-function doPair(){
-if(S.devices.length>=MAX_DEVICES){
-toast('warn','Лимит устройств','Можно хранить не более '+MAX_DEVICES+' устройств. Отвяжите одно из списка.');
-return;
-}
-var code=codeInputs.map(function(i){return i.value;}).join('');
-if(!/^\d{6}$/.test(code)){codeInputs.forEach(function(i){if(!i.value)i.classList.add('err');});pairMsg('Введите все 6 цифр кода','err');beep('err');return;}
-var btn=$('pairGo');btn.disabled=true;btn.textContent='Привязываем…';pairMsg('Отправляем POST /api/confirm…','');
-api('/api/confirm',{json:{code:code},auth:false}).then(function(d){
-if(!d||d.status!=='ok'||!d.token)throw new Error((d&&d.message)||'Сервер не выдал токен');
-S.token=d.token;S.host=d.hostname||null;S.stats=null;S.prev=null;S.online=false;S.errStreak=0;S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};
-lset('cs_token',S.token);
-S.selectedDevice=d.token;
-lset('cs_selected_device',d.token);
-logEv('link','Устройство привязано',(d.hostname||'ПК')+' · код '+code);
-pairMsg('Готово! Токен сохранён','ok');beep('ok');
-toast('','Устройство привязано',(d.hostname||'ПК')+' · автообновление 1 сек');
-closeAll();renderAll();poll(true);loadDevices();
-}).catch(function(e){
-pairMsg(e.message||'Не удалось привязать','err');
-codeInputs.forEach(function(i){i.classList.add('err');});
-logEv('err','Привязка не удалась',e.message||'');beep('err');
-}).then(function(){btn.disabled=false;btn.textContent='Привязать';});
-}
-function doUnpair(){if(!S.token)return;ask('Отвязать устройство?','<div class="note">Панель отправит <b>POST /api/unpair</b>, удалит токен из браузера и остановит автообновление.</div><div class="tx-r" style="margin-top:14px"><span>Устройство</span><b>'+esc(S.host||'—')+'</b></div>','Отвязать',function(){var old=S.token,oldHost=S.host;api('/api/unpair',{json:{token:old}}).catch(function(){return null;}).then(function(){S.token=null;S.host=null;S.stats=null;S.devices=[];S.online=false;S.selectedDevice=null;S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};ldel('cs_token');ldel('cs_selected_device');closeAll();setLive('off','нет привязки');renderAll();badges();logEv('link','Устройство отвязано',oldHost||'');toast('warn','Устройство отвязано','Автообновление остановлено');});});}
+function doPair(){var code=codeInputs.map(function(i){return i.value;}).join('');if(!/^\d{6}$/.test(code)){codeInputs.forEach(function(i){if(!i.value)i.classList.add('err');});pairMsg('Введите все 6 цифр кода','err');beep('err');return;}var btn=$('pairGo');btn.disabled=true;btn.textContent='Привязываем…';pairMsg('Отправляем POST /api/confirm…','');api('/api/confirm',{json:{code:code},auth:false}).then(function(d){if(!d||d.status!=='ok'||!d.token)throw new Error((d&&d.message)||'Сервер не выдал токен');S.token=d.token;S.host=d.hostname||null;S.stats=null;S.prev=null;S.online=false;S.errStreak=0;S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};lset('cs_token',S.token);
+if(S.selectedDevices.indexOf(d.token)<0)S.selectedDevices.push(d.token);
+lset('cs_selected',JSON.stringify(S.selectedDevices));
+logEv('link','Устройство привязано',(d.hostname||'ПК')+' · код '+code);pairMsg('Готово! Токен сохранён','ok');beep('ok');toast('','Устройство привязано',(d.hostname||'ПК')+' · автообновление 1 сек');closeAll();renderAll();poll(true);loadDevices();}).catch(function(e){pairMsg(e.message||'Не удалось привязать','err');codeInputs.forEach(function(i){i.classList.add('err');});logEv('err','Привязка не удалась',e.message||'');beep('err');}).then(function(){btn.disabled=false;btn.textContent='Привязать';});}
+function doUnpair(){if(!S.token)return;ask('Отвязать устройство?','<div class="note">Панель отправит <b>POST /api/unpair</b>, удалит токен из браузера и остановит автообновление.</div><div class="tx-r" style="margin-top:14px"><span>Устройство</span><b>'+esc(S.host||'—')+'</b></div>','Отвязать',function(){var old=S.token,oldHost=S.host,oldStats=S.stats,oldHist=S.hist;api('/api/unpair',{json:{token:old}}).catch(function(){return null;}).then(function(){S.token=null;S.host=null;S.stats=null;S.devices=[];S.online=false;S.selectedDevices=S.selectedDevices.filter(function(t){return t!==old;});S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};ldel('cs_token');lset('cs_selected',JSON.stringify(S.selectedDevices));closeAll();setLive('off','нет привязки');renderAll();badges();logEv('link','Устройство отвязано',oldHost||'');toast('warn','Устройство отвязано','Автообновление остановлено');});});}
 function sendCmd(cmd,message){
-if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');return Promise.resolve(false);}
-if(!S.selectedDevice){toast('warn','Нет выбранного устройства','Выберите устройство во вкладке «Устройства»');return Promise.resolve(false);}
-var now=Date.now();
-if(now-S.lastCmdTime<3000){
-toast('warn','Слишком часто','Подождите 3 секунды между командами');
-return Promise.resolve(false);
-}
-S.lastCmdTime=now;
-return api('/api/command',{json:{cmd:cmd,message:message||null},tokenOverride:S.selectedDevice})
-.then(function(res){
-logEv('cmd','Команда отправлена',cmd+(message?(' · '+message):''));
-toast('','Команда отправлена','Ожидание выполнения агентом');
+var targets=getSelectedDevices();
+if(!targets.length){toast('warn','Нет устройств','Выберите хотя бы одно устройство во вкладке «Устройства»');return Promise.resolve(false);}
+var promises=targets.map(function(d){
+return api('/api/command',{json:{cmd:cmd,message:message||null},tokenOverride:d.token})
+.then(function(res){return {device:d,success:true,id:res&&res.id};})
+.catch(function(e){return {device:d,success:false,error:e.message};});
+});
+return Promise.all(promises).then(function(results){
+var ok=results.filter(function(r){return r.success;}).length;
+var fail=results.filter(function(r){return !r.success;}).length;
+var names=targets.map(function(d){return d.hostname;}).join(', ');
+logEv('cmd','Команда отправлена',cmd+(message?(' · '+message):'')+' → '+ok+' устр.'+(fail?' ('+fail+' ошибок)':''));
+toast(ok>0?'':'err','Команда отправлена',ok+' из '+targets.length+' · '+names);
 beep('ok');
-return true;
-})
-.catch(function(e){
-toast('err','Ошибка отправки',e.message||'');
-return false;
+return ok>0;
 });
 }
 function askCmd(cmd,msg){
-if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');return;}
-if(!S.selectedDevice){toast('warn','Нет выбранного устройства','Выберите устройство во вкладке «Устройства»');return;}
+var targets=getSelectedDevices();
+if(!targets.length){toast('warn','Нет устройств','Выберите хотя бы одно устройство');return;}
+var names=targets.map(function(d){return d.hostname;}).join(', ');
 var safeCmds=['ping','lock','dnd_on','dnd_off','wake','notify'];
 if(safeCmds.indexOf(cmd)>-1){sendCmd(cmd,msg);return;}
-ask('Отправить «'+CMD_RU[cmd]+'»?','<div class="note">Команда <b>'+esc(cmd)+'</b> уйдёт на устройство: <b>'+esc(S.host||'—')+'</b>. Агент исполнит её через 5 секунд после получения. Все несохранённые данные на этом ПК могут быть потеряны.</div>','Отправить',function(){closeAll();sendCmd(cmd,msg);});
+ask('Отправить «'+CMD_RU[cmd]+'» на '+targets.length+' устр.?','<div class="note">Команда <b>'+esc(cmd)+'</b> уйдёт на устройства: <b>'+esc(names)+'</b>. Агент исполнит её через 5 секунд после получения. Все несохранённые данные на этих ПК могут быть потеряны.</div>','Отправить на '+targets.length,function(){closeAll();sendCmd(cmd,msg);});
 }
 var cdTimer=null;
 function startCountdown(sec,msg){S.timerEnd=Date.now()+sec*1000;if(cdTimer)clearInterval(cdTimer);function paint(){var left=Math.max(0,Math.round((S.timerEnd-Date.now())/1000));var tv=$('timerVal');if(tv)tv.textContent=pad2(Math.floor(left/3600))+':'+pad2(Math.floor(left%3600/60))+':'+pad2(left%60);if(left<=0){clearInterval(cdTimer);cdTimer=null;if(msg)toast('Напоминание',msg);}}paint();cdTimer=setInterval(paint,1000);}
 function linkCardHTML(title,text){return '<div class="link-card"><div class="link-ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg></div><h2>'+esc(title)+'</h2><p>'+text+'</p><div class="link-acts"><button class="btn pri" data-act="pair">Привязать устройство</button></div><div class="link-steps"><span class="lstep"><b>1</b>Запустите агент на ПК</span><span class="lstep"><b>2</b>Возьмите код в трее</span><span class="lstep"><b>3</b>Введите 6 цифр</span></div></div>';}
 function bindLinkCard(root){root.querySelectorAll('[data-act="pair"]').forEach(function(b){b.onclick=openPair;});}
 function emptyBlock(title,text,withBtn){return '<div class="empty"><b>'+esc(title)+'</b>'+esc(text)+(withBtn?'<br><button class="btn pri sm" data-act="pair">Привязать устройство</button>':'')+'</div>';}
-function renderAll(){safe(renderChrome);if(S.page==='overview')safe(renderOverview);if(S.page==='processes')safe(renderProcs);if(S.page==='analytics')safe(renderAnalytics);if(S.page==='statistics')safe(renderStatistics);if(S.page==='control')safe(renderControl);if(S.page==='devices')safe(renderDevices);if(S.page==='events')safe(renderEvents);}
+function renderAll(){safe(renderChrome);if(S.page==='overview')safe(renderOverview);if(S.page==='processes')safe(renderProcs);if(S.page==='analytics')safe(renderAnalytics);if(S.page==='statistics')safe(renderStatistics);if(S.page==='hardware')safe(renderHardware);if(S.page==='control')safe(renderControl);if(S.page==='devices')safe(renderDevices);if(S.page==='events')safe(renderEvents);}
 function renderChrome(){
 var linked=!!S.token;
 $('wsDot').className='ws-dot'+(linked?(S.online?' on':' off'):'');
+var selCount=S.selectedDevices?S.selectedDevices.length:0;
 var wsName=S.host||'Устройство';
-if(S.selectedDevice){
-var sel=S.devices.filter(function(d){return d.token===S.selectedDevice;})[0];
-if(sel)wsName=sel.hostname;
-}
+if(selCount>1)wsName=selCount+' выбрано';
+else if(selCount===1){var sel=S.devices.filter(function(d){return d.token===S.selectedDevices[0];})[0];if(sel)wsName=sel.hostname;}
 $('wsName').textContent=linked?wsName:'Не привязано';
 $('wsSub').textContent=linked?(S.online?'агент на связи':'нет свежих данных'):'нажмите, чтобы привязать';
 var lb=$('linkBtn');lb.className='ctl '+(linked?'dgr':'acc');lb.querySelector('span').textContent=linked?'Отвязать':'Привязать устройство';
@@ -1275,17 +1303,39 @@ function hideEmpty(id){var e=$(id);if(e){e.style.display='none';e.innerHTML='';}
 function drawSeries(cvId,emptyId,series,opts){var cv=$(cvId);if(!cv)return;var arr0=series[0].data;if(!arr0||arr0.length<2){var c0=setupCanvas(cv);if(c0){c0.ctx.strokeStyle='#1f1f1f';c0.ctx.lineWidth=1;for(var g=1;g<=3;g++){var y=c0.h*g/4;c0.ctx.beginPath();c0.ctx.moveTo(0,y+.5);c0.ctx.lineTo(c0.w,y+.5);c0.ctx.stroke();}}chartEmpty(emptyId,opts.emptyTitle,opts.emptySub,opts.spin);return;}hideEmpty(emptyId);var c=setupCanvas(cv);if(!c)return;var ctx=c.ctx,w=c.w,h=c.h;var L=opts.axis?38:6,Rp=8,T=10,B=opts.labels?22:8,gw=w-L-Rp,gh=h-T-B;var n=arr0.length;var fixed=opts.fixed,maxV=fixed;if(fixed==null){var mx=0;series.forEach(function(s){mx=Math.max(mx,Math.max.apply(null,s.data));});maxV=mx<=0?1:mx*1.25;}function X(i){return L+(n===1?gw/2:gw*i/(n-1));}function Y(v){return T+gh*(1-cl(v/maxV,0,1));}ctx.font='10px Inter,sans-serif';ctx.textBaseline='middle';if(opts.grid){for(var g2=0;g2<=4;g2++){var y2=T+gh*g2/4;ctx.strokeStyle='#1f1f1f';ctx.lineWidth=1;ctx.setLineDash(g2===4?[]:[3,4]);ctx.beginPath();ctx.moveTo(L,y2+.5);ctx.lineTo(w-Rp,y2+.5);ctx.stroke();ctx.setLineDash([]);if(opts.axis){ctx.fillStyle='#52525b';ctx.textAlign='right';var lv=maxV*(1-g2/4);ctx.fillText(fixed!=null?String(Math.round(lv)):(lv>=10?String(Math.round(lv)):nf(lv,1)),L-7,y2);}}}var lw=(parseFloat(ls('cs_lw','20'))||20)/10;series.forEach(function(se,si){var a=se.data;if(opts.type==='bars'&&si===0){var bw=Math.max(2,gw/n-2);for(var b=0;b<n;b++){var bh=gh*cl(a[b]/maxV,0,1);ctx.fillStyle=(opts.hover===b)?'#e4e4e7':se.color+'99';ctx.fillRect(X(b)-bw/2,T+gh-bh,bw,bh);}return;}if(opts.type==='area'&&si===0){var gr=ctx.createLinearGradient(0,T,0,T+gh);gr.addColorStop(0,se.color+'33');gr.addColorStop(1,se.color+'00');ctx.beginPath();ctx.moveTo(X(0),Y(a[0]));for(var i=1;i<n;i++)ctx.lineTo(X(i),Y(a[i]));ctx.lineTo(X(n-1),T+gh);ctx.lineTo(X(0),T+gh);ctx.closePath();ctx.fillStyle=gr;ctx.fill();}ctx.beginPath();ctx.moveTo(X(0),Y(a[0]));for(var j=1;j<n;j++)ctx.lineTo(X(j),Y(a[j]));ctx.strokeStyle=se.color;ctx.lineWidth=si===0?lw:Math.max(1.2,lw-.4);ctx.lineJoin='round';ctx.lineCap='round';if(si>0)ctx.setLineDash([5,3]);ctx.stroke();ctx.setLineDash([]);});if(opts.labels&&S.hist.t.length>=n){ctx.textAlign='center';ctx.fillStyle='#52525b';ctx.font='10px Inter,sans-serif';var step=Math.max(1,Math.round(n/5)),ts=S.hist.t.slice(-n);for(var k=0;k<n-1;k+=step)ctx.fillText(hhmmss(ts[k]).slice(0,5),X(k),h-10);var last=hhmmss(ts[n-1]).slice(0,5);ctx.font='600 10px Inter,sans-serif';var tw=ctx.measureText(last).width+14,px=cl(X(n-1)-tw/2,L,Math.max(L,w-Rp-tw));ctx.fillStyle='#f4f4f5';roundRect(ctx,px,h-20,tw,16,8);ctx.fill();ctx.fillStyle='#0a0a0a';ctx.textAlign='center';ctx.fillText(last,px+tw/2,h-12);}if(opts.hover!=null&&opts.hover>=0&&opts.hover<n){var hx=X(opts.hover);ctx.strokeStyle='#3f3f46';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(hx,T);ctx.lineTo(hx,T+gh);ctx.stroke();ctx.setLineDash([]);series.forEach(function(se){ctx.fillStyle=se.color;ctx.beginPath();ctx.arc(hx,Y(se.data[opts.hover]),3.4,0,6.284);ctx.fill();ctx.strokeStyle='#0a0a0a';ctx.lineWidth=1.6;ctx.stroke();});}return{X:X,Y:Y,L:L,Rp:Rp,n:n,maxV:maxV};}
 function drawMain(){var m=METRICS[S.mainMetric],arr=S.hist[S.mainMetric];var geo=drawSeries('cvMain','mainEmpty',[{data:arr,color:m.color}],{axis:S.axis,grid:S.grid,labels:true,type:S.chartType,fixed:m.fixed,hover:S.hover,emptyTitle:S.token?(S.stats?'Накапливаем историю':'Ожидание данных агента'):'Привяжите устройство',emptySub:S.token?(S.stats?'Нужно минимум два среза — второй придёт через 1 секунду.':'Первый срез появится сразу после запуска агента.'):'График строится только из реальных срезов вашего ПК.',spin:!!(S.token&&!S.stats)});var tip=$('tip');if(!geo||S.hover==null||S.hover<0||S.hover>=arr.length){tip.classList.remove('on');return;}var ts=S.hist.t.slice(-arr.length);tip.innerHTML='<div class="t-d">'+hhmmss(ts[S.hover])+'</div><div class="t-r"><span><i style="background:'+m.color+'"></i>'+m.label+'</span><b>'+nf(arr[S.hover],m.dec)+' '+m.unit+'</b></div>';tip.classList.add('on');var cv=$('cvMain'),w=cv.clientWidth,h=cv.clientHeight;var hx=geo.X(S.hover),hy=geo.Y(arr[S.hover]);var tw=tip.offsetWidth||140,th=tip.offsetHeight||50;var tx=hx+12;if(tx+tw>w-4)tx=hx-tw-12;tip.style.left=cl(tx,4,Math.max(4,w-tw-4))+'px';tip.style.top=cl(hy-th/2,4,Math.max(4,h-th-4))+'px';}
 function procList(){var s=S.stats;if(!s)return[];var l=s.processes.filter(function(p){return S.hidden.indexOf(p.key)<0;});if(S.query){var q=S.query.toLowerCase();l=l.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1||p.pid.indexOf(q)>-1;});}if(S.filter==='heavy')l=l.filter(function(p){return p.cpu>5;});else if(S.filter==='mem')l=l.filter(function(p){return p.ram>GB;});else if(S.filter==='risk')l=l.filter(function(p){return p.suspicious;});return l.slice().sort(function(a,b){var pa=S.pinned.indexOf(a.key),pb=S.pinned.indexOf(b.key);if(pa>-1&&pb<0)return -1;if(pb>-1&&pa<0)return 1;var x,y;if(S.sortK==='name'){x=a.name.toLowerCase();y=b.name.toLowerCase();}else if(S.sortK==='pid'){x=num(a.pid);y=num(b.pid);}else{x=a[S.sortK];y=b[S.sortK];}return x<y?-S.sortD:x>y?S.sortD:0;});}
-function procStatus(p){
-if(p.suspicious||p.status==='suspicious')return '<span class="st suspicious">⚠ Подозрительный</span>';
-if(p.status==='approved')return '<span class="st approved">✓ Одобренный</span>';
-if(p.status==='system')return '<span class="st system">⚙ Системный</span>';
-if(p.cpu>25)return '<span class="st wr">Высокая нагрузка</span>';
-if(p.cpu<0.3&&p.ram<80*1048576)return '<span class="st id">Простой</span>';
-return '<span class="st ok">Норма</span>';
-}
+function procStatus(p){if(p.suspicious)return '<span class="st bd">Подозрительный</span>';if(p.cpu>25)return '<span class="st wr">Высокая нагрузка</span>';if(p.cpu<0.3&&p.ram<80*1048576)return '<span class="st id">Простой</span>';return '<span class="st ok">Норма</span>';}
 function renderProcs(){var b=$('pBody'),l=procList();if(!S.token){b.innerHTML='<tr><td colspan="7">'+emptyBlock('Привяжите устройство','Список процессов приходит с агента вместе с остальными метриками.',true)+'</td></tr>';bindLinkCard(b);}else if(!S.stats){b.innerHTML='<tr><td colspan="7">'+emptyBlock('Ожидание данных','Агент ещё не прислал срез. Обновление каждую секунду.',false)+'</td></tr>';}else if(!l.length){b.innerHTML='<tr><td colspan="7"><div class="empty"><b>Ничего не найдено</b>Измените поиск или фильтр.</div></td></tr>';}else{var totalRam=S.stats.ram.total||0;b.innerHTML=l.map(function(p){var isSel=S.sel.indexOf(p.key)>-1;var share=totalRam?p.ram/totalRam*100:0;return '<tr draggable="true" data-key="'+esc(p.key)+'" class="'+(isSel?'sel':'')+'"><td><input type="checkbox" class="cb rcb" data-key="'+esc(p.key)+'"'+(isSel?' checked':'')+' aria-label="Выбрать"></td><td><div class="cell-n"><span class="grip">::</span><span class="pico">'+esc(p.name[0].toUpperCase())+'</span>'+(S.pinned.indexOf(p.key)>-1?'<span style="color:var(--acc);font-size:10px">★</span>':'')+'<b>'+esc(p.name)+'</b></div></td><td style="color:var(--mute)">'+esc(p.pid)+'</td><td>'+nf(p.cpu,1)+'%<div class="mini"><i style="width:'+cl(p.cpu,1,100)+'%"></i></div></td><td>'+bytes(p.ram,2)+'</td><td>'+nf(share,1)+'%<div class="mini"><i style="width:'+cl(share,1,100)+'%;background:var(--m-ram)"></i></div></td><td>'+procStatus(p)+'</td></tr>';}).join('');b.querySelectorAll('tr[data-key]').forEach(function(tr){var key=tr.getAttribute('data-key');tr.addEventListener('click',function(e){if(e.target.classList.contains('rcb')||e.target.classList.contains('grip'))return;openProc(key);});tr.addEventListener('dragstart',function(e){S.dragKey=key;tr.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text','1');}catch(x){}});tr.addEventListener('dragend',function(){S.dragKey=null;tr.classList.remove('drag');b.querySelectorAll('tr').forEach(function(t){t.classList.remove('over');});});tr.addEventListener('dragover',function(e){e.preventDefault();if(S.dragKey&&S.dragKey!==key)tr.classList.add('over');});tr.addEventListener('dragleave',function(){tr.classList.remove('over');});tr.addEventListener('drop',function(e){e.preventDefault();tr.classList.remove('over');if(!S.dragKey||S.dragKey===key)return;var backup=S.pinned.slice();if(S.pinned.indexOf(S.dragKey)<0)S.pinned.push(S.dragKey);if(S.pinned.indexOf(key)<0)S.pinned.push(key);var from=S.pinned.indexOf(S.dragKey),to=S.pinned.indexOf(key);S.pinned.splice(from,1);S.pinned.splice(to,0,S.dragKey);lset('cs_pinned',JSON.stringify(S.pinned));renderProcs();toast('info','Порядок изменён','Процесс закреплён и перемещён',function(){S.pinned=backup;lset('cs_pinned',JSON.stringify(S.pinned));renderProcs();});});});b.querySelectorAll('.rcb').forEach(function(c){c.addEventListener('click',function(e){e.stopPropagation();var k=c.getAttribute('data-key'),i=S.sel.indexOf(k);if(c.checked&&i<0)S.sel.push(k);if(!c.checked&&i>-1)S.sel.splice(i,1);renderProcs();});});}document.querySelectorAll('#p-processes th.s').forEach(function(th){var on=th.getAttribute('data-k')===S.sortK;th.classList.toggle('act',on);var a=th.querySelector('.ar');if(a)a.textContent=on?(S.sortD===1?'▴':'▾'):'▾';});$('selAll').checked=l.length>0&&l.every(function(p){return S.sel.indexOf(p.key)>-1;});$('bulkN').textContent=S.sel.length;$('bulk').classList.toggle('on',S.sel.length>0);renderViews();}
 function renderViews(){var v=$('views');v.innerHTML='';if(!S.views.length){v.innerHTML='<span style="font-size:11.5px;color:var(--dim)">Сохранённых видов нет — настройте фильтр и нажмите «Сохранить вид»</span>';return;}S.views.forEach(function(x){var el=document.createElement('span');el.className='view';var b=document.createElement('b');b.textContent=x.name;b.onclick=function(){S.query=x.q;S.filter=x.f;S.sortK=x.k;S.sortD=x.d;$('pSearch').value=S.query;document.querySelectorAll('#pFilters .chip').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-f')===S.filter);});renderProcs();toast('info','Вид применён',x.name);};var d=document.createElement('button');d.textContent='x';d.setAttribute('aria-label','Удалить вид');d.onclick=function(){var i=S.views.indexOf(x);S.views.splice(i,1);lset('cs_views',JSON.stringify(S.views));renderViews();toast('warn','Вид удалён',x.name,function(){S.views.splice(i,0,x);lset('cs_views',JSON.stringify(S.views));renderViews();});};el.appendChild(b);el.appendChild(d);v.appendChild(el);});}
-function openProc(key){var s=S.stats;if(!s)return;var p=s.processes.filter(function(x){return x.key===key;})[0];if(!p){toast('warn','Процесс не найден','Он мог завершиться к следующему срезу');return;}var share=s.ram.total?p.ram/s.ram.total*100:0;$('detTitle').textContent=p.name;$('detBody').innerHTML='<div class="dm"><div class="b"><div class="l">ЦП</div><div class="v">'+nf(p.cpu,1)+'%</div></div><div class="b"><div class="l">ОЗУ</div><div class="v">'+bytes(p.ram,2)+'</div></div></div><div class="sec-t">Сведения из среза</div><div class="tx-r"><span>PID</span><b>'+esc(p.pid)+'</b></div><div class="tx-r"><span>Доля ОЗУ системы</span><b>'+nf(share,2)+'%</b></div><div class="tx-r"><span>Статус</span>'+procStatus(p)+'</div><div class="tx-r"><span>Устройство</span><b>'+esc(s.hostname)+'</b></div><div class="tx-r"><span>Срез получен</span><b>'+hhmmss(s.timestamp)+'</b></div>'+(p.suspicious?'<div class="note" style="margin-top:12px;border-left-color:var(--down)"><b>Помечен агентом как подозрительный.</b></div>':'');$('detFoot').innerHTML='';var pin=document.createElement('button');pin.className='btn full';pin.textContent=S.pinned.indexOf(p.key)>-1?'Открепить':'Закрепить';pin.onclick=function(){var i=S.pinned.indexOf(p.key);if(i>-1)S.pinned.splice(i,1);else S.pinned.unshift(p.key);lset('cs_pinned',JSON.stringify(S.pinned));renderProcs();closeAll();toast('info',i>-1?'Откреплено':'Закреплено',p.name);};var hide=document.createElement('button');hide.className='btn dgr full';hide.textContent='Скрыть';hide.onclick=function(){S.hidden.push(p.key);lset('cs_hidden',JSON.stringify(S.hidden));renderProcs();renderTop();closeAll();toast('warn','Процесс скрыт',p.name,function(){var i=S.hidden.indexOf(p.key);if(i>-1)S.hidden.splice(i,1);lset('cs_hidden',JSON.stringify(S.hidden));renderProcs();renderTop();});};var cp=document.createElement('button');cp.className='btn full';cp.textContent='Копировать';cp.onclick=function(){copy(p.name+' · PID '+p.pid+' · ЦП '+nf(p.cpu,1)+'% · ОЗУ '+bytes(p.ram,2),p.name);};$('detFoot').appendChild(pin);$('detFoot').appendChild(hide);$('detFoot').appendChild(cp);openDrawer('detDrawer');}
+function openProc(key){
+var s=S.stats;
+if(!s)return;
+var p=s.processes.filter(function(x){return x.key===key;})[0];
+if(!p){toast('warn','Процесс не найден','Он мог завершиться к следующему срезу');return;}
+var share=s.ram.total?p.ram/s.ram.total*100:0;
+$('detTitle').textContent=p.name;
+var tags='';
+if(p.suspicious)tags+='<span class="proc-tag suspicious">Подозрительный</span>';
+else tags+='<span class="proc-tag verified">Проверенный</span>';
+tags+='<span class="proc-tag remove" data-rm="'+esc(p.key)+'">Убрать метку</span>';
+$('detBody').innerHTML='<div class="dm"><div class="b"><div class="l">ЦП</div><div class="v">'+nf(p.cpu,1)+'%</div></div><div class="b"><div class="l">ОЗУ</div><div class="v">'+bytes(p.ram,2)+'</div></div></div><div class="sec-t">Сведения из среза</div><div class="tx-r"><span>PID</span><b>'+esc(p.pid)+'</b></div><div class="tx-r"><span>Доля ОЗУ системы</span><b>'+nf(share,2)+'%</b></div><div class="tx-r"><span>Статус</span>'+procStatus(p)+'</div><div class="tx-r"><span>Метки</span>'+tags+'</div><div class="tx-r"><span>Устройство</span><b>'+esc(s.hostname)+'</b></div><div class="tx-r"><span>Срез получен</span><b>'+hhmmss(s.timestamp)+'</b></div>'+(p.suspicious?'<div class="note" style="margin-top:12px;border-left-color:var(--down)"><b>Помечен агентом как подозрительный.</b></div>':'');
+$('detFoot').innerHTML='';
+openDrawer('detDrawer');
+setTimeout(function(){
+var rmBtns=document.querySelectorAll('.proc-tag.remove');
+for(var i=0;i<rmBtns.length;i++){
+rmBtns[i].onclick=function(){
+var k=this.getAttribute('data-rm');
+var pp=S.stats.processes.filter(function(x){return x.key===k;})[0];
+if(pp){
+pp.suspicious=false;
+toast('info','Метка убрана',pp.name);
+closeAll();
+renderTop();
+}
+};
+}
+},100);
+}
 function renderAnalytics(){var s=S.stats,h=S.hist;$('anCpuV').innerHTML=(s?nf(METRICS.cpu.get(s),1):'—')+'<u>%</u>';$('anRamV').innerHTML=(s?nf(METRICS.ram.get(s),1):'—')+'<u>%</u>';$('anNetV').innerHTML=(s?nf(METRICS.rx.get(s),2):'—')+'<u>Мбит/с ↓</u>';$('anCpuSub').textContent=h.cpu.length?('история · '+h.cpu.length+' '+plural(h.cpu.length,'срез','среза','срезов')):'история срезов';$('anRamSub').textContent=s?(bytes(s.ram.used,1)+' из '+bytes(s.ram.total,0)):'история срезов';var et=S.token?'Ожидание данных агента':'Привяжите устройство';var es=S.token?'График появится после второго среза.':'История строится только из реальных данных.';drawSeries('cvCpu','anCpuEmpty',[{data:h.cpu,color:METRICS.cpu.color}],{axis:true,grid:true,type:'area',fixed:100,emptyTitle:et,emptySub:es,spin:!!(S.token&&!s)});drawSeries('cvRam','anRamEmpty',[{data:h.ram,color:METRICS.ram.color}],{axis:true,grid:true,type:'area',fixed:100,emptyTitle:et,emptySub:es,spin:!!(S.token&&!s)});drawSeries('cvNet','anNetEmpty',[{data:h.rx,color:METRICS.rx.color},{data:h.tx,color:METRICS.tx.color}],{axis:true,grid:true,type:'line',fixed:null,emptyTitle:et,emptySub:es,spin:!!(S.token&&!s)});$('anDiskV').textContent=s?bytes(s.disk.used,1):'—';var db=$('diskBars');if(!s||!s.disk.total){db.innerHTML='<div class="empty" style="padding:20px 0">'+(S.token?'Агент ещё не прислал данные накопителя.':'Привяжите устройство, чтобы увидеть накопитель.')+'</div>';}else{var used=s.disk.used,free=s.disk.free||Math.max(0,s.disk.total-used),total=s.disk.total;db.innerHTML=[{n:'Занято',v:used,c:'var(--m-disk)'},{n:'Свободно',v:free,c:'#3f3f46'}].map(function(d){return '<div class="hb"><div class="t"><b>'+d.n+'</b><span>'+bytes(d.v,2)+' · '+nf(d.v/total*100,1)+'%</span></div><div class="track"><i style="width:'+cl(d.v/total*100,0,100)+'%;background:'+d.c+'"></i></div></div>';}).join('')+'<div class="hb"><div class="t"><b>Всего</b><span>'+bytes(total,2)+'</span></div><div class="track"><i style="width:100%;background:#2e2e2e"></i></div></div>';}
 }
 
@@ -1300,7 +1350,7 @@ $('peakDiskV').innerHTML='—<u>ГБ</u>';
 $('peakNetV').innerHTML='—<u>Мбит/с</u>';
 chartEmpty('activityEmpty','Нет привязки','Привяжите устройство для просмотра статистики');
 $('topProcesses').innerHTML='<div class="empty" style="padding:20px"><b>Нет данных</b></div>';
-$('dailyStats').innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--dim)">Нет данных</td></tr>';
+updatePcState();
 return;
 }
 api('/api/history?period='+S.statPeriod,{tokenOverride:S.token})
@@ -1317,28 +1367,49 @@ chartEmpty('activityEmpty','Ошибка','Не удалось загрузит�
 function renderStatistics(data){
 if(!data){return;}
 var peaks=data.peaks||{};
-
 $('peakCpuV').innerHTML=nf(peaks.cpu&&peaks.cpu.value?peaks.cpu.value:0,1)+'<u>%</u>';
 $('peakCpuProc').textContent=(peaks.cpu&&peaks.cpu.process)||'—';
 $('peakCpuTime').textContent=peaks.cpu&&peaks.cpu.time?timeAgo(new Date(peaks.cpu.time).getTime()):'—';
-
 $('peakRamV').innerHTML=bytes(peaks.ram&&peaks.ram.value?peaks.ram.value:0,1)+'<u>ГБ</u>';
 $('peakRamProc').textContent=(peaks.ram&&peaks.ram.process)||'—';
 $('peakRamTime').textContent=peaks.ram&&peaks.ram.time?timeAgo(new Date(peaks.ram.time).getTime()):'—';
-
 $('peakDiskV').innerHTML=bytes(peaks.disk&&peaks.disk.value?peaks.disk.value:0,1)+'<u>ГБ</u>';
 $('peakDiskProc').textContent=(peaks.disk&&peaks.disk.process)||'—';
 $('peakDiskTime').textContent=peaks.disk&&peaks.disk.time?timeAgo(new Date(peaks.disk.time).getTime()):'—';
-
 var netMax=peaks.network?Math.max(peaks.network.rx||0,peaks.network.tx||0):0;
 $('peakNetV').innerHTML=nf(netMax*8/1048576,2)+'<u>Мбит/с</u>';
 $('peakNetRx').textContent=peaks.network?nf((peaks.network.rx||0)*8/1048576,2)+' Мбит/с':'—';
 $('peakNetTx').textContent=peaks.network?nf((peaks.network.tx||0)*8/1048576,2)+' Мбит/с':'—';
 $('peakNetTime').textContent=peaks.network&&peaks.network.time?timeAgo(new Date(peaks.network.time).getTime()):'—';
-
 renderActivityChart(data.hourly||{});
 renderTopProcesses(data.hourly||{});
-renderDailyStats(data.daily||{});
+updatePcState();
+}
+
+function updatePcState(){
+if(S.pcLoadHistory.length<60){
+$('pcState').className='pc-state ok';
+$('pcStateTitle').textContent='Загрузка нормальная';
+$('pcStateDesc').textContent='Недостаточно данных для анализа';
+return;
+}
+var recent=S.pcLoadHistory.slice(-60);
+var avgCpu=recent.reduce(function(s,x){return s+x.cpu;},0)/recent.length;
+var avgRam=recent.reduce(function(s,x){return s+x.ram;},0)/recent.length;
+var highLoadCount=recent.filter(function(x){return x.cpu>80||x.ram>90;}).length;
+if(highLoadCount>40){
+$('pcState').className='pc-state danger';
+$('pcStateTitle').textContent='Возможен вирус или тяжёлая программа';
+$('pcStateDesc').textContent='Высокая загрузка CPU/RAM в течение '+Math.round(highLoadCount/60*100)+'% времени';
+}else if(highLoadCount>20){
+$('pcState').className='pc-state warn';
+$('pcStateTitle').textContent='Повышенная нагрузка';
+$('pcStateDesc').textContent='Периодические скачки загрузки';
+}else{
+$('pcState').className='pc-state ok';
+$('pcStateTitle').textContent='Загрузка нормальная';
+$('pcStateDesc').textContent='Средний CPU: '+nf(avgCpu,1)+'%, ОЗУ: '+nf(avgRam,1)+'%';
+}
 }
 
 function renderActivityChart(hourly){
@@ -1348,21 +1419,16 @@ chartEmpty('activityEmpty','Нет данных','Статистика появ�
 return;
 }
 hideEmpty('activityEmpty');
-
 var cpuData=keys.map(function(k){return hourly[k].avgCpu||0;});
 var ramData=keys.map(function(k){return (hourly[k].avgRam||0)/1073741824;});
-
 var cv=$('cvActivity');
 var c=setupCanvas(cv);
 if(!c)return;
-
 var ctx=c.ctx,w=c.w,h=c.h;
 var L=40,R=10,T=10,B=30;
 var gw=w-L-R,gh=h-T-B;
 var n=keys.length;
-
 ctx.clearRect(0,0,w,h);
-
 ctx.strokeStyle='#1f1f1f';
 ctx.lineWidth=1;
 for(var i=0;i<=4;i++){
@@ -1372,7 +1438,6 @@ ctx.moveTo(L,y);
 ctx.lineTo(w-R,y);
 ctx.stroke();
 }
-
 var maxCpu=Math.max.apply(null,cpuData)||100;
 ctx.beginPath();
 ctx.strokeStyle='#e4e4e7';
@@ -1384,7 +1449,6 @@ if(i===0)ctx.moveTo(x,y);
 else ctx.lineTo(x,y);
 }
 ctx.stroke();
-
 var maxRam=Math.max.apply(null,ramData)||16;
 ctx.beginPath();
 ctx.strokeStyle='#a1a1aa';
@@ -1398,7 +1462,6 @@ else ctx.lineTo(x,y);
 }
 ctx.stroke();
 ctx.setLineDash([]);
-
 ctx.fillStyle='#52525b';
 ctx.font='10px Inter, sans-serif';
 ctx.textAlign='center';
@@ -1408,64 +1471,150 @@ var x=L+(n===1?gw/2:gw*i/(n-1));
 var time=keys[i].split(' ')[1]+':00';
 ctx.fillText(time,x,h-10);
 }
+cv.onmousemove=function(e){
+var rect=cv.getBoundingClientRect();
+var mx=e.clientX-rect.left;
+var idx=Math.round((mx-L)/gw*(n-1));
+if(idx>=0&&idx<n){
+var tip=document.createElement('div');
+tip.style.cssText='position:absolute;left:'+(mx+10)+'px;top:10px;background:#1e1e1e;border:1px solid #2e2e2e;border-radius:8px;padding:8px 12px;font-size:11px;pointer-events:none;z-index:10';
+tip.innerHTML='<div style="color:#71717a;margin-bottom:4px">'+keys[idx]+'</div><div><span style="color:#e4e4e7">CPU:</span> '+nf(cpuData[idx],1)+'%</div><div><span style="color:#a1a1aa">RAM:</span> '+nf(ramData[idx],2)+' ГБ</div>';
+var old=cv.parentElement.querySelector('.chart-tip');
+if(old)old.remove();
+tip.className='chart-tip';
+cv.parentElement.appendChild(tip);
+}
+};
+cv.onmouseleave=function(){
+var old=cv.parentElement.querySelector('.chart-tip');
+if(old)old.remove();
+};
 }
 
 function renderTopProcesses(hourly){
 var keys=Object.keys(hourly).sort();
 var allProcs={};
-
 keys.forEach(function(k){
 var h=hourly[k];
 if(h.topCpuProc&&h.topCpuProc!=='—'){
-if(!allProcs[h.topCpuProc])allProcs[h.topCpuProc]={cpu:0,ram:0,count:0};
+if(!allProcs[h.topCpuProc])allProcs[h.topCpuProc]={cpu:0,ram:0,disk:0,net:0,count:0};
 allProcs[h.topCpuProc].cpu+=h.maxCpu||0;
 allProcs[h.topCpuProc].count++;
 }
 if(h.topRamProc&&h.topRamProc!=='—'){
-if(!allProcs[h.topRamProc])allProcs[h.topRamProc]={cpu:0,ram:0,count:0};
+if(!allProcs[h.topRamProc])allProcs[h.topRamProc]={cpu:0,ram:0,disk:0,net:0,count:0};
 allProcs[h.topRamProc].ram+=h.maxRam||0;
 }
+if(h.topDiskProc&&h.topDiskProc!=='—'){
+if(!allProcs[h.topDiskProc])allProcs[h.topDiskProc]={cpu:0,ram:0,disk:0,net:0,count:0};
+allProcs[h.topDiskProc].disk+=h.maxDisk||0;
+}
+if(h.topNetProc&&h.topNetProc!=='—'){
+if(!allProcs[h.topNetProc])allProcs[h.topNetProc]={cpu:0,ram:0,disk:0,net:0,count:0};
+allProcs[h.topNetProc].net+=h.maxNet||0;
+}
 });
-
 var procs=Object.keys(allProcs).map(function(name){
 return{
 name:name,
 cpu:allProcs[name].cpu/(allProcs[name].count||1),
-ram:allProcs[name].ram/(allProcs[name].count||1)
+ram:allProcs[name].ram/(allProcs[name].count||1),
+disk:allProcs[name].disk/(allProcs[name].count||1),
+net:allProcs[name].net/(allProcs[name].count||1)
 };
 });
-
-procs.sort(function(a,b){return S.topMetric==='cpu'?b.cpu-a.cpu:b.ram-a.ram;});
+var metric=S.topMetric;
+if(metric==='cpu')procs.sort(function(a,b){return b.cpu-a.cpu;});
+else if(metric==='ram')procs.sort(function(a,b){return b.ram-a.ram;});
+else if(metric==='disk')procs.sort(function(a,b){return b.disk-a.disk;});
+else if(metric==='net')procs.sort(function(a,b){return b.net-a.net;});
 procs=procs.slice(0,10);
-
 var html=procs.map(function(p,i){
-var val=S.topMetric==='cpu'?nf(p.cpu,1)+'%':bytes(p.ram,1);
-var max=S.topMetric==='cpu'?100:Math.max.apply(null,procs.map(function(x){return x.ram;}));
-var width=cl((S.topMetric==='cpu'?p.cpu:p.ram)/max*100,5,100);
-return '<div class="tp-row"><span class="tp-rank">'+pad2(i+1)+'</span><span class="pico">'+esc(p.name[0].toUpperCase())+'</span><div class="tp-main"><div class="tp-n"><b>'+esc(p.name)+'</b></div><div class="tp-bar"><i style="width:'+width+'%;background:'+(S.topMetric==='cpu'?'var(--m-cpu)':'var(--m-ram)')+'"></i></div></div><div class="tp-val"><b>'+val+'</b><span>'+(S.topMetric==='cpu'?'CPU':'ОЗУ')+'</span></div></div>';
+var val,color;
+if(metric==='cpu'){val=nf(p.cpu,1)+'%';color='var(--m-cpu)';}
+else if(metric==='ram'){val=bytes(p.ram,1);color='var(--m-ram)';}
+else if(metric==='disk'){val=bytes(p.disk,1);color='var(--m-disk)';}
+else{val=nf(p.net*8/1048576,2)+' Мбит/с';color='var(--m-rx)';}
+var max=metric==='cpu'?100:(metric==='ram'?Math.max.apply(null,procs.map(function(x){return x.ram;})):(metric==='disk'?Math.max.apply(null,procs.map(function(x){return x.disk;})):Math.max.apply(null,procs.map(function(x){return x.net;}))));
+var width=cl((metric==='cpu'?p.cpu:(metric==='ram'?p.ram:(metric==='disk'?p.disk:p.net)))/max*100,5,100);
+var label=metric==='cpu'?'CPU':(metric==='ram'?'ОЗУ':(metric==='disk'?'Диск':'Сеть'));
+return '<div class="tp-row"><span class="tp-rank">'+pad2(i+1)+'</span><span class="pico">'+esc(p.name[0].toUpperCase())+'</span><div class="tp-main"><div class="tp-n"><b>'+esc(p.name)+'</b></div><div class="tp-bar"><i style="width:'+width+'%;background:'+color+'"></i></div></div><div class="tp-val"><b>'+val+'</b><span>'+label+'</span></div></div>';
 }).join('');
-
 $('topProcesses').innerHTML=html||'<div class="empty" style="padding:20px"><b>Нет данных</b></div>';
 }
 
-function renderDailyStats(daily){
-var keys=Object.keys(daily).sort().reverse();
-var html=keys.map(function(k){
-var d=daily[k];
-if(!d)return '';
-var date=new Date(k+'T00:00:00');
-var dateStr=date.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
-return '<tr><td><b>'+dateStr+'</b></td><td>'+nf(d.avgCpu,1)+'%</td><td>'+nf(d.maxCpu,1)+'%</td><td>'+bytes(d.avgRam,1)+'</td><td>'+bytes(d.maxRam,1)+'</td><td>'+esc(d.peakCpuProc||'—')+'</td></tr>';
-}).join('');
+function loadHardware(){
+if(!S.token)return;
+api('/api/hardware',{tokenOverride:S.token})
+.then(function(data){
+S.hardwareData=data;
+renderHardware();
+})
+.catch(function(e){
+toast('err','Ошибка загрузки данных о железе',e.message||'');
+});
+}
 
-$('dailyStats').innerHTML=html||'<tr><td colspan="6" style="text-align:center;color:var(--dim)">Нет данных</td></tr>';
+function renderHardware(){
+if(!S.hardwareData){
+['hwCpu','hwRam','hwDisk','hwDisplay','hwAudio','hwNetwork','hwPorts','hwGpu','hwSystem'].forEach(function(id){
+$(id).innerHTML='<div class="empty" style="padding:20px"><b>Нет данных</b></div>';
+});
+return;
+}
+var hw=S.hardwareData;
+$('hwCpu').innerHTML=renderHwItems([
+['Модель',hw.cpu&&hw.cpu.manufacturer?hw.cpu.manufacturer+' '+hw.cpu.brand:'—'],
+['Ядра',hw.cpu?hw.cpu.cores+' физических / '+hw.cpu.physicalCores+' логических':'—'],
+['Частота',hw.cpu?nf(hw.cpu.speed,2)+' ГГц':'—'],
+['Архитектура',hw.cpu?hw.cpu.architecture:'—']
+]);
+$('hwRam').innerHTML=renderHwItems([
+['Объём',hw.mem?bytes(hw.mem.total,2):'—'],
+['Свободно',hw.mem?bytes(hw.mem.free,2):'—'],
+['Использовано',hw.mem?bytes(hw.mem.used,2):'—'],
+['Тип',hw.mem&&hw.mem.type?hw.mem.type:'—']
+]);
+$('hwDisk').innerHTML=(hw.disks||[]).map(function(d){
+return '<div class="hw-item"><span class="label">'+esc(d.name||'Накопитель')+'</span><span class="value">'+bytes(d.size,2)+' · '+esc(d.type||'')+'</span></div>';
+}).join('')||'<div class="empty" style="padding:20px"><b>Нет данных</b></div>';
+$('hwDisplay').innerHTML=(hw.displays||[]).map(function(d){
+return '<div class="hw-item"><span class="label">'+esc(d.model||'Монитор')+'</span><span class="value">'+(d.resolutionX?d.resolutionX+'x'+d.resolutionY:'—')+' · '+esc(d.connectionType||'')+'</span></div>';
+}).join('')||'<div class="empty" style="padding:20px"><b>Нет данных</b></div>';
+$('hwAudio').innerHTML=(hw.audio||[]).map(function(a){
+return '<div class="hw-item"><span class="label">'+esc(a.name||'Аудио')+'</span><span class="value">'+esc(a.type||'')+'</span></div>';
+}).join('')||'<div class="empty" style="padding:20px"><b>Нет данных</b></div>';
+$('hwNetwork').innerHTML=renderHwItems([
+['WiFi',hw.wifi&&hw.wifi.iface?hw.wifi.iface+' · '+esc(hw.wifi.ssid||''):'—'],
+['IP',hw.net&&hw.net.length?hw.net[0].ip4:'—'],
+['MAC',hw.net&&hw.net.length?hw.net[0].mac:'—']
+]);
+$('hwPorts').innerHTML=renderHwItems([
+['USB',hw.usb&&hw.usb.length?hw.usb.length+' устройств':'—'],
+['Занято портов',hw.usb?hw.usb.filter(function(u){return u.type!=='Hub';}).length+' из '+(hw.usb?hw.usb.length:0):'—']
+]);
+$('hwGpu').innerHTML=(hw.graphics&&hw.graphics.controllers||[]).map(function(g){
+return '<div class="hw-item"><span class="label">'+esc(g.model||'Видеокарта')+'</span><span class="value">'+esc(g.vendor||'')+' · '+bytes(g.vram,2)+'</span></div>';
+}).join('')||'<div class="empty" style="padding:20px"><b>Нет данных</b></div>';
+$('hwSystem').innerHTML=renderHwItems([
+['ОС',hw.os?hw.os.platform+' '+hw.os.release:'—'],
+['Хост',hw.os?hw.os.hostname:'—'],
+['Uptime',hw.os?Math.floor(hw.os.uptime/3600)+' ч '+Math.floor((hw.os.uptime%3600)/60)+' мин':'—'],
+['BIOS',hw.bios?hw.bios.vendor+' '+hw.bios.version:'—']
+]);
+}
+
+function renderHwItems(items){
+return items.map(function(item){
+return '<div class="hw-item"><span class="label">'+esc(item[0])+'</span><span class="value">'+esc(item[1])+'</span></div>';
+}).join('');
 }
 
 function renderControl(){
 var box=$('ctlLink');
 if(!S.token){box.innerHTML=linkCardHTML('Привяжите устройство','Команды отправляются только на привязанный компьютер. После привязки здесь появятся все кнопки управления.');bindLinkCard(box);}
 else box.innerHTML='';
-var dis=!S.token||!S.selectedDevice;
+var dis=!S.token;
 $('cmdGrid').querySelectorAll('[data-cmd]').forEach(function(b){b.disabled=dis;});
 $('schedSubmit').disabled=dis;
 renderAlarms();
@@ -1480,22 +1629,28 @@ if(!S.devices.length){
 g.innerHTML='<div class="acard" style="grid-column:1/-1"><div class="empty"><b>Список пуст</b>Нажмите «Обновить список».</div></div>';
 return;
 }
-var currentToken=S.selectedDevice||S.token;
-var currentDev=S.devices.filter(function(d){return d.token===currentToken;})[0];
+var selected=S.selectedDevices||[];
+var allSelected=selected.length===S.devices.length&&S.devices.length>0;
 var headerHtml='<div style="grid-column:1/-1;margin-bottom:12px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">'+
 '<div style="font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
-'<span>Активно: <b style="color:var(--acc)">'+(currentDev?currentDev.hostname:'—')+'</b></span>'+
-'<span style="color:var(--dim)">· Кликните по карточке, чтобы переключиться (до '+MAX_DEVICES+' устройств)</span>'+
+'<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" class="cb" id="devSelectAll" '+(allSelected?'checked':'')+' style="width:16px;height:16px"><span>Выбрать все</span></label>'+
+'<span style="color:var(--dim)">·</span>'+
+(selected.length===0?'<span>Выберите устройства — команды будут отправлены всем выбранным</span>':
+'<span><b style="color:var(--acc)">'+selected.length+'</b> из '+S.devices.length+' выбрано: '+selected.slice(0,3).map(function(t){var d=S.devices.filter(function(x){return x.token===t;})[0];return d?d.hostname:'?';}).join(', ')+(selected.length>3?' и ещё '+Math.max(0,selected.length-3):'')+'</span>')+
 '</div>'+
+(selected.length?'<button class="btn sm" id="devClearSel">Снять выбор</button>':'')+
 '</div>';
 var cardsHtml=S.devices.map(function(d,i){
-var isCurrent=d.token===currentToken;
+var cur=d.token===S.token;
+var isSelected=selected.indexOf(d.token)>-1;
+var isMain=isSelected&&selected[0]===d.token;
 var deviceIcon=d.device==='Мобильный'?'📱':d.device==='Планшет'?'💻':'🖥';
-return '<div class="dcard '+(isCurrent?'selected main':'')+'" data-i="'+i+'" data-token="'+esc(d.token)+'">'+
-(isCurrent?'<span class="main-badge">активное</span>':'')+
+return '<div class="dcard '+(isSelected?'selected':'')+(isMain?' main':'')+'" data-i="'+i+'" data-token="'+esc(d.token)+'">'+
+'<label class="select-cb" title="Выбрать для работы"><input type="checkbox" '+(isSelected?'checked':'')+' data-token="'+esc(d.token)+'"></label>'+
+(isMain?'<span class="main-badge">основное</span>':'')+
 '<div class="top"><span class="di">'+deviceIcon+'</span>'+
 '<div style="flex:1;min-width:0"><b>'+esc(d.hostname)+'</b>'+
-'<div class="os">'+(isCurrent?'это устройство':'привязка на сервере')+' · '+esc(d.device)+'</div></div>'+
+'<div class="os">'+(cur?'это устройство':'привязка на сервере')+' · '+esc(d.device)+'</div></div>'+
 '<span class="badge '+(d.online?'ok':'wr')+'">'+(d.online?'на связи':'офлайн')+'</span></div>'+
 '<div class="dspec"><span>Код привязки</span><b>'+esc(d.code)+'</b></div>'+
 '<div class="dspec"><span>IP-адрес</span><b style="font-family:monospace">'+esc(d.ip)+'</b></div>'+
@@ -1504,42 +1659,76 @@ return '<div class="dcard '+(isCurrent?'selected main':'')+'" data-i="'+i+'" dat
 '<div class="dspec"><span>Последние данные</span><b>'+ago(d.lastSeen)+'</b></div>'+
 '<div class="dspec"><span>Метрики</span><b>'+(d.hasStats?'есть':'нет')+'</b></div>'+
 '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+
-(isCurrent?'<button class="btn sm pri" disabled>✓ Активное</button>':'<button class="btn sm pri" data-a="switch">Переключиться</button>')+
+'<button class="btn sm '+(isMain?'':'pri')+'" data-a="main">'+(isMain?'★ Основное':'Сделать основным')+'</button>'+
 '<button class="btn sm dgr" data-a="un">Отвязать</button></div></div>';
 }).join('');
 g.innerHTML=headerHtml+cardsHtml;
+var selectAllCb=g.querySelector('#devSelectAll');
+if(selectAllCb){
+selectAllCb.onclick=function(e){
+e.stopPropagation();
+if(selectAllCb.checked){selectAllDevices();}else{clearSelection();}
+renderDevices();
+};
+}
+var clearSelBtn=g.querySelector('#devClearSel');
+if(clearSelBtn){
+clearSelBtn.onclick=function(){
+clearSelection();
+renderDevices();
+};
+}
+g.querySelectorAll('.select-cb input').forEach(function(cb){
+cb.onclick=function(e){
+e.stopPropagation();
+var token=cb.getAttribute('data-token');
+toggleDeviceSelection(token);
+renderDevices();
+};
+});
 g.querySelectorAll('.dcard').forEach(function(c){
 c.addEventListener('click',function(e){
-if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'||e.target.closest('button'))return;
+if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'||e.target.closest('button')||e.target.closest('label'))return;
 var token=c.getAttribute('data-token');
-switchToDevice(token);
+toggleDeviceSelection(token);
+renderDevices();
 });
 var d=S.devices[+c.getAttribute('data-i')];
-var switchBtn=c.querySelector('[data-a="switch"]');
-if(switchBtn)switchBtn.onclick=function(e){
+var mainBtn=c.querySelector('[data-a="main"]');
+if(mainBtn)mainBtn.onclick=function(e){
 e.stopPropagation();
-switchToDevice(d.token);
+if(S.selectedDevices.indexOf(d.token)<0){
+S.selectedDevices.unshift(d.token);
+}else{
+S.selectedDevices=S.selectedDevices.filter(function(t){return t!==d.token;});
+S.selectedDevices.unshift(d.token);
+}
+lset('cs_selected',JSON.stringify(S.selectedDevices));
+S.token=d.token;S.host=d.hostname;S.stats=null;S.prev=null;S.online=false;S.errStreak=0;
+S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};
+lset('cs_token',d.token);
+logEv('link','Основное устройство',d.hostname);
+toast('info','Основное устройство',d.hostname+' · метрики отображаются с него');
+renderAll();poll(true);
 };
 var unBtn=c.querySelector('[data-a="un"]');
 if(unBtn)unBtn.onclick=function(e){
 e.stopPropagation();
 ask('Отвязать '+d.hostname+'?','<div class="note">Будет отправлен <b>POST /api/unpair</b>. Привязка исчезнет со сервера, устройство мгновенно пропадёт из списка.</div>','Отвязать',function(){
-var tok=d.token,name=d.hostname,wasCur=tok===S.token||tok===S.selectedDevice;
+var tok=d.token,name=d.hostname,wasCur=tok===S.token;
 var card=c;
 card.classList.add('removing');
 api('/api/unpair',{json:{token:tok},headers:{'X-Pair-Token':tok}})
 .then(function(){
 setTimeout(function(){
 S.devices=S.devices.filter(function(x){return x.token!==tok;});
+S.selectedDevices=S.selectedDevices.filter(function(t){return t!==tok;});
 if(wasCur){
-S.token=null;S.host=null;S.stats=null;S.selectedDevice=null;
-ldel('cs_token');ldel('cs_selected_device');
+S.token=null;S.host=null;S.stats=null;ldel('cs_token');
 S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};
 setLive('off','нет привязки');
-}else if(S.selectedDevice===tok){
-S.selectedDevice=null;
-ldel('cs_selected_device');
 }
+lset('cs_selected',JSON.stringify(S.selectedDevices));
 logEv('link','Устройство отвязано',name);
 toast('warn','Устройство отвязано',name);
 renderAll();badges();
@@ -1554,7 +1743,7 @@ closeAll();
 });
 };
 });
-$('devNote').textContent=S.devices.length?('Всего привязок: '+S.devices.length+' / '+MAX_DEVICES+(S.selectedDevice?' · активно 1':'')):'';
+$('devNote').textContent=S.devices.length?('Всего привязок: '+S.devices.length+(selected.length?' · выбрано '+selected.length:'')):'';
 }
 function loadDlInfo(){
 if(!S.url){renderDlPlaceholder('адрес сервера не задан');return;}
@@ -1600,7 +1789,7 @@ function renderDownload(){if(!S.dlInfo)loadDlInfo();}
 function renderEvents(){var list=S.events.filter(function(e){if(S.evFilter!=='all'&&e.type!==S.evFilter)return false;if(S.evQuery){var q=S.evQuery.toLowerCase();return (e.title+' '+e.text).toLowerCase().indexOf(q)>-1;}return true;});var box=$('evList');if(!list.length){box.innerHTML='<div class="empty"><b>Журнал пуст</b>Здесь появятся реальные события: привязка, отправка команд, загрузки, ошибки связи.</div>';return;}box.innerHTML=list.map(function(e,i){return '<div class="ev '+(e.read?'':'unread')+'" data-i="'+i+'"><span class="ev-i">'+evIcon(e.type)+'</span><div class="ev-b"><b>'+esc(e.title)+'</b><p>'+esc(e.text)+'</p></div><span class="ev-t">'+hhmmss(e.ts)+'</span><button data-a="r">'+(e.read?'Непрочитано':'Прочитано')+'</button><button data-a="d" aria-label="Удалить">x</button></div>';}).join('');box.querySelectorAll('.ev').forEach(function(row){var e=list[+row.getAttribute('data-i')];row.onclick=function(ev){if(ev.target.tagName==='BUTTON')return;openEvent(e);};row.querySelector('[data-a="r"]').onclick=function(ev){ev.stopPropagation();e.read=!e.read;persistEvents();renderEvents();badges();};row.querySelector('[data-a="d"]').onclick=function(ev){ev.stopPropagation();var i=S.events.indexOf(e);if(i<0)return;S.events.splice(i,1);persistEvents();renderEvents();badges();toast('warn','Событие удалено',e.title,function(){S.events.splice(i,0,e);persistEvents();renderEvents();badges();});};});}
 function persistEvents(){lset('cs_events',JSON.stringify(S.events.slice(0,120)));}
 function openEvent(e){$('detTitle').textContent=e.title;$('detBody').innerHTML='<div class="sec-t">Событие</div><div class="tx-r"><span>Тип</span><b>'+({link:'Привязка',cmd:'Команда',dl:'Загрузка',err:'Ошибка',info:'Информация'}[e.type]||e.type)+'</b></div><div class="tx-r"><span>Время</span><b>'+new Date(e.ts).toLocaleString('ru-RU')+'</b></div><div class="tx-r"><span>Устройство</span><b>'+esc(S.host||'—')+'</b></div><div class="sec-t">Подробности</div><div class="note">'+esc(e.text||'Без дополнительных сведений')+'</div>';$('detFoot').innerHTML='';var b=document.createElement('button');b.className='btn full';b.textContent=e.read?'Отметить непрочитанным':'Отметить прочитанным';b.onclick=function(){e.read=!e.read;persistEvents();renderEvents();badges();closeAll();};var c=document.createElement('button');c.className='btn full';c.textContent='Копировать';c.onclick=function(){copy(e.title+'\n'+e.text+'\n'+new Date(e.ts).toLocaleString('ru-RU'),'Событие');};$('detFoot').appendChild(b);$('detFoot').appendChild(c);openDrawer('detDrawer');}
-function go(p){S.page=p;lset('cs_page',p);document.querySelectorAll('.page').forEach(function(s){s.classList.remove('on');});var el=$('p-'+p);if(el)el.classList.add('on');document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-p')===p);});document.querySelectorAll('.bottom-nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===p);});var t=TITLES[p]||['',''];if(p==='overview'){var h=new Date().getHours();$('pgTitle').textContent=h<5?'Доброй ночи':(h<12?'Доброе утро':(h<18?'Добрый день':'Добрый вечер'));}else $('pgTitle').textContent=t[0];$('pgSub').textContent=t[1];$('mainScroll').scrollTop=0;renderAll();if(p==='download')loadDlInfo();if(p==='statistics')loadStatistics();closeSide();}
+function go(p){S.page=p;lset('cs_page',p);document.querySelectorAll('.page').forEach(function(s){s.classList.remove('on');});var el=$('p-'+p);if(el)el.classList.add('on');document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-p')===p);});document.querySelectorAll('.bottom-nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===p);});var t=TITLES[p]||['',''];if(p==='overview'){var h=new Date().getHours();$('pgTitle').textContent=h<5?'Доброй ночи':(h<12?'Доброе утро':(h<18?'Добрый день':'Добрый вечер'));}else $('pgTitle').textContent=t[0];$('pgSub').textContent=t[1];$('mainScroll').scrollTop=0;renderAll();if(p==='download')loadDlInfo();if(p==='statistics')loadStatistics();if(p==='hardware')loadHardware();closeSide();}
 function openSide(){$('side').classList.add('open');$('mscrim').classList.add('on');}
 function closeSide(){$('side').classList.remove('open');$('mscrim').classList.remove('on');}
 function tickClock(){var n=new Date(),hm=pad2(n.getHours())+':'+pad2(n.getMinutes());$('scHM').textContent=hm;$('scS').textContent=':'+pad2(n.getSeconds());$('scS').style.display=S.seconds?'':'none';$('mClock').textContent=hm;$('scDate').textContent=WDS[n.getDay()]+', '+n.getDate()+' '+MON[n.getMonth()];if(S.token&&S.lastOk)$('liveTxt').textContent=S.online?('обновлено '+ago(S.lastOk)):$('liveTxt').textContent;if(S.token&&S.stats){var fresh=Date.now()-S.lastOk<15000;if(S.online!==fresh){S.online=fresh;renderChrome();}}}
@@ -1608,7 +1797,7 @@ function paint(el){var mn=+el.min,mx=+el.max;el.style.setProperty('--f',((+el.va
 function bindRange(id,out,suffix,fn,key,scale){var el=$(id),o=$(out);function run(){paint(el);var v=scale?el.value/scale:+el.value;o.textContent=(scale?v.toFixed(1):el.value)+suffix;safe(function(){fn(v);});lset(key,el.value);}el.addEventListener('input',run);var s=ls(key,null);if(s!==null)el.value=s;run();}
 function bindToggle(id,key,def,fn){var el=$(id),saved=ls(key,null),on=saved===null?def:saved==='1';el.classList.toggle('on',on);el.onclick=function(){var v=!el.classList.contains('on');el.classList.toggle('on',v);lset(key,v?'1':'0');safe(function(){fn(v);});};safe(function(){fn(on);});}
 function setupSettings(){bindRange('rRad','oRad','px',function(v){R.style.setProperty('--rad',v+'px');},'cs_rad');bindRange('rPad','oPad','px',function(v){R.style.setProperty('--pad',v+'px');},'cs_pad');bindRange('rGap','oGap','px',function(v){R.style.setProperty('--gap',v+'px');},'cs_gap');bindRange('rSurf','oSurf','',function(v){function hx(x){var s=Math.round(cl(x,0,255));return ('0'+s.toString(16)).slice(-2);}R.style.setProperty('--panel','#'+hx(v)+hx(v)+hx(v));R.style.setProperty('--side','#'+hx(v*.78)+hx(v*.78)+hx(v*.78));},'cs_surf');bindRange('rLw','oLw','',function(){renderAll();},'cs_lw',10);bindRange('rGrain','oGrain','%',function(v){R.style.setProperty('--grain',(v/100).toFixed(3));},'cs_grain',10);bindRange('rHist','oHist','',function(v){HIST_MAX=v;Object.keys(S.hist).forEach(function(k){while(S.hist[k].length>HIST_MAX)S.hist[k].shift();});renderAll();},'cs_hist');bindToggle('tgGrid','cs_grid',true,function(v){S.grid=v;renderAll();});bindToggle('tgAxis','cs_axis',true,function(v){S.axis=v;renderAll();});bindToggle('tgSeconds','cs_sec',true,function(v){S.seconds=v;tickClock();});bindToggle('tgCompact','cs_compact',false,function(v){document.body.classList.toggle('compact',v);setTimeout(renderAll,280);});bindToggle('tgPoll','cs_poll',true,function(v){S.polling=v;renderChrome();});bindToggle('tgSound','cs_sound',false,function(v){S.sound=v;if(v)beep('ok');});var c=$('cAcc');c.value=ls('cs_acc','#e4e4e7');function applyAcc(){R.style.setProperty('--acc',c.value);R.style.setProperty('--up',c.value);R.style.setProperty('--m-cpu',c.value);METRICS.cpu.color=c.value;lset('cs_acc',c.value);renderAll();}c.addEventListener('input',applyAcc);applyAcc();var t=$('selType');t.value=ls('cs_type','area');S.chartType=t.value;t.onchange=function(){S.chartType=t.value;lset('cs_type',t.value);renderAll();};$('custReset').onclick=function(){[['rRad',14],['rPad',20],['rGap',16],['rSurf',19],['rLw',20],['rGrain',35],['rHist',120]].forEach(function(p){var e=$(p[0]);e.value=p[1];e.dispatchEvent(new Event('input'));});$('cAcc').value='#e4e4e7';$('cAcc').dispatchEvent(new Event('input'));$('selType').value='area';$('selType').dispatchEvent(new Event('change'));['tgGrid','tgAxis','tgSeconds','tgPoll'].forEach(function(i){var e=$(i);if(!e.classList.contains('on'))e.click();});['tgCompact','tgSound'].forEach(function(i){var e=$(i);if(e.classList.contains('on'))e.click();});toast('','Настройки сброшены','Вернулись к исходному виду');};$('custRandom').onclick=function(){function rr(id,a,b){var e=$(id);e.value=Math.round(a+Math.random()*(b-a));e.dispatchEvent(new Event('input'));}rr('rRad',4,24);rr('rPad',14,28);rr('rGap',10,26);rr('rSurf',13,30);rr('rLw',12,40);rr('rGrain',0,90);var hues=['#e4e4e7','#a1a1aa','#94a3b8','#cbd5e1','#f4f4f5','#71717a'];$('cAcc').value=hues[Math.floor(Math.random()*hues.length)];$('cAcc').dispatchEvent(new Event('input'));toast('info','Случайное оформление','Палитра и геометрия обновлены');};$('custExport').onclick=function(){dl('chances-ui.json',JSON.stringify({radius:ls('cs_rad','14'),padding:ls('cs_pad','20'),gap:ls('cs_gap','16'),surface:ls('cs_surf','19'),lineWidth:ls('cs_lw','20'),grain:ls('cs_grain','35'),history:HIST_MAX,accent:ls('cs_acc','#e4e4e7'),chartType:S.chartType},null,2),'application/json');toast('','Конфигурация выгружена','chances-ui.json');};}
-function exportCsv(){var l=procList();if(!l.length){toast('warn','Нечего выгружать','Нет данных о процессах');return;}var rows=[['Процесс','PID','ЦП %','ОЗУ байт','ОЗУ ГБ','Доля ОЗУ %','Статус','Подозрительный','Устройство','Срез']];var total=S.stats&&S.stats.ram.total||0;l.forEach(function(p){rows.push([p.name,p.pid,p.cpu.toFixed(2),Math.round(p.ram),(p.ram/GB).toFixed(3),total?(p.ram/total*100).toFixed(2):'0',p.status||'unknown',p.suspicious?'да':'нет',S.stats.hostname,new Date(S.stats.timestamp).toISOString()]);});dl('chances-processes.csv',rows.map(function(r){return r.join(';');}).join('\n'),'text/csv;charset=utf-8');toast('','CSV выгружен',l.length+' строк');}
+function exportCsv(){var l=procList();if(!l.length){toast('warn','Нечего выгружать','Нет данных о процессах');return;}var rows=[['Процесс','PID','ЦП %','ОЗУ байт','ОЗУ ГБ','Доля ОЗУ %','Подозрительный','Устройство','Срез']];var total=S.stats&&S.stats.ram.total||0;l.forEach(function(p){rows.push([p.name,p.pid,p.cpu.toFixed(2),Math.round(p.ram),(p.ram/GB).toFixed(3),total?(p.ram/total*100).toFixed(2):'0',p.suspicious?'да':'нет',S.stats.hostname,new Date(S.stats.timestamp).toISOString()]);});dl('chances-processes.csv',rows.map(function(r){return r.join(';');}).join('\n'),'text/csv;charset=utf-8');toast('','CSV выгружен',l.length+' строк');}
 function exportHist(){var h=S.hist;if(!h.t.length){toast('warn','История пуста','Дождитесь срезов агента');return;}var rows=[['timestamp','iso','cpu_pct','ram_pct','disk_pct','rx_mbps','tx_mbps']];h.t.forEach(function(t,i){rows.push([t,new Date(t).toISOString(),h.cpu[i].toFixed(2),h.ram[i].toFixed(2),h.disk[i].toFixed(2),h.rx[i].toFixed(3),h.tx[i].toFixed(3)]);});dl('chances-history.csv',rows.map(function(r){return r.join(';');}).join('\n'),'text/csv;charset=utf-8');toast('','История выгружена',h.t.length+' срезов');}
 function toggleMode(){
 var isMobile=document.body.classList.contains('mobile');
@@ -1656,7 +1845,8 @@ S.schedAction=btn.dataset.a;
 updateSchedulerUI();
 $('schedSubmit').onclick=function(){
 if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');return;}
-if(!S.selectedDevice){toast('warn','Нет выбранного устройства','Выберите устройство во вкладке «Устройства»');return;}
+var targets=getSelectedDevices();
+if(!targets.length){toast('warn','Нет устройств','Выберите хотя бы одно устройство во вкладке «Устройства»');return;}
 var h=cl(+$('sH').value||0,0,23),m=cl(+$('sM').value||0,0,59);
 var msg=$('sMsg').value.trim();
 if(S.schedMode==='timer'){
@@ -1671,7 +1861,7 @@ alarms.push({id:Date.now(),time:time,action:S.schedAction,message:msg,enabled:tr
 lset('cs_alarms',JSON.stringify(alarms));
 S.alarms=alarms;
 renderAlarms();
-toast('','Будильник добавлен',time+' · '+CMD_RU[S.schedAction]);
+toast('','Будильник добавлен',time+' · '+CMD_RU[S.schedAction]+' → '+targets.length+' устр.');
 $('sH').value='09';$('sM').value='00';$('sMsg').value='';
 }
 };
@@ -1737,12 +1927,12 @@ if(S.page==='control')renderAlarms();
 function boot(){
 S.url=location.origin;
 S.token=ls('cs_token',null)||null;
-S.selectedDevice=ls('cs_selected_device',null)||S.token;
 S.views=loadJSON('cs_views',[]);
 S.pinned=loadJSON('cs_pinned',[]);
 S.hidden=loadJSON('cs_hidden',[]);
 S.events=loadJSON('cs_events',[]);
 S.alarms=loadJSON('cs_alarms',[]);
+S.selectedDevices=loadJSON('cs_selected',[]);
 S.mainMetric=ls('cs_metric','cpu');if(!METRICS[S.mainMetric])S.mainMetric='cpu';
 S.page=ls('cs_page','overview');if(!TITLES[S.page])S.page='overview';
 safe(setupSettings);
@@ -1758,25 +1948,35 @@ document.querySelectorAll('#nav a').forEach(function(a){a.onclick=function(){go(
 document.querySelectorAll('.bottom-nav button').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-p'));};});
 $('burger').onclick=openSide;$('mscrim').onclick=closeSide;$('scrim').onclick=closeAll;
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closeAll;});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();closeSide();return;}if(e.target.matches('input,textarea,select'))return;if(e.key==='/'){e.preventDefault();if(S.page!=='processes')go('processes');setTimeout(function(){$('pSearch').focus();},60);}if(e.key==='r'||e.key==='к'){$('fab').click();}if(e.key==='p'||e.key==='з'){openPair();}var keys={'1':'overview','2':'processes','3':'analytics','4':'statistics','5':'control','6':'devices','7':'events','8':'download'};if(keys[e.key])go(keys[e.key]);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();closeSide();return;}if(e.target.matches('input,textarea,select'))return;if(e.key==='/'){e.preventDefault();if(S.page!=='processes')go('processes');setTimeout(function(){$('pSearch').focus();},60);}if(e.key==='r'||e.key==='к'){$('fab').click();}if(e.key==='p'||e.key==='з'){openPair();}var keys={'1':'overview','2':'processes','3':'analytics','4':'statistics','5':'hardware','6':'control','7':'devices','8':'events','9':'download'};if(keys[e.key])go(keys[e.key]);});
 document.addEventListener('click',function(e){var m=$('menu');if(m.classList.contains('on')&&!m.contains(e.target)&&!e.target.closest('#moreBtn')&&!e.target.closest('#wsBtn')&&!e.target.closest('#usrBtn'))m.classList.remove('on');});
 $('linkBtn').onclick=function(){if(S.token)doUnpair();else openPair();};
 $('wsBtn').onclick=function(){
 var items=[];
 if(!S.token){items.push({label:'Привязать устройство',fn:openPair});}
 else{
-items.push({info:'Активное устройство: '+(S.host||'—')});
+items.push({info:'Выбрано: '+(S.selectedDevices.length||0)+' из '+S.devices.length});
+items.push({label:'Выбрать все устройства',fn:function(){selectAllDevices();renderAll();}});
+items.push({label:'Снять выбор',fn:function(){clearSelection();renderAll();}});
+items.push('-');
+S.devices.forEach(function(d){
+var isSelected=S.selectedDevices.indexOf(d.token)>-1;
+items.push({label:(isSelected?'● ':'○ ')+d.hostname,fn:function(){
+toggleDeviceSelection(d.token);
+renderAll();
+}});
+});
 items.push('-');
 items.push({label:'Привязать ещё устройство',fn:openPair});
 items.push({label:'Отвязать текущее',danger:true,fn:doUnpair});
 }
 showMenu($('wsBtn'),items);
 };
-$('usrBtn').onclick=function(){showMenu($('usrBtn'),[{info:'Гость · токен хранится в браузере'},{label:'Настройки интерфейса',fn:function(){openDrawer('custDrawer');}},{label:'Горячие клавиши',fn:function(){$('detTitle').textContent='Горячие клавиши';$('detBody').innerHTML=[['/','Поиск по процессам'],['1 … 8','Переход между разделами'],['R','Обновить сейчас'],['P','Привязать устройство'],['Esc','Закрыть панель']].map(function(k){return '<div class="tx-r"><span>'+esc(k[1])+'</span><b style="font-family:monospace">'+esc(k[0])+'</b></div>';}).join('');$('detFoot').innerHTML='';openDrawer('detDrawer');}},'-',{label:'Очистить локальные данные',danger:true,fn:function(){ask('Очистить локальные данные?','<div class="note">Будут удалены токен привязки, сохранённые виды, закреплённые и скрытые процессы, журнал, будильники и настройки оформления. Данные на сервере и агент не затрагиваются.</div>','Очистить',function(){var keys=['cs_token','cs_views','cs_pinned','cs_hidden','cs_events','cs_alarms','cs_selected_device','cs_page','cs_metric'];keys.forEach(ldel);S.token=null;S.host=null;S.stats=null;S.selectedDevice=null;S.views=[];S.pinned=[];S.hidden=[];S.events=[];S.alarms=[];S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};closeAll();badges();renderAll();setLive('off','нет привязки');toast('warn','Локальные данные очищены','Привяжите устройство заново');});}}]);};
+$('usrBtn').onclick=function(){showMenu($('usrBtn'),[{info:'Гость · токен хранится в браузере'},{label:'Настройки интерфейса',fn:function(){openDrawer('custDrawer');}},{label:'Горячие клавиши',fn:function(){$('detTitle').textContent='Горячие клавиши';$('detBody').innerHTML=[['/','Поиск по процессам'],['1 … 9','Переход между разделами'],['R','Обновить сейчас'],['P','Привязать устройство'],['Esc','Закрыть панель']].map(function(k){return '<div class="tx-r"><span>'+esc(k[1])+'</span><b style="font-family:monospace">'+esc(k[0])+'</b></div>';}).join('');$('detFoot').innerHTML='';openDrawer('detDrawer');}},'-',{label:'Очистить локальные данные',danger:true,fn:function(){ask('Очистить локальные данные?','<div class="note">Будут удалены токен привязки, сохранённые виды, закреплённые и скрытые процессы, журнал, будильники и настройки оформления. Данные на сервере и агент не затрагиваются.</div>','Очистить',function(){var keys=['cs_token','cs_views','cs_pinned','cs_hidden','cs_events','cs_alarms','cs_selected','cs_page','cs_metric'];keys.forEach(ldel);S.token=null;S.host=null;S.stats=null;S.selectedDevices=[];S.views=[];S.pinned=[];S.hidden=[];S.events=[];S.alarms=[];S.hist={t:[],cpu:[],ram:[],disk:[],rx:[],tx:[]};closeAll();badges();renderAll();setLive('off','нет привязки');toast('warn','Локальные данные очищены','Привяжите устройство заново');});}}]);};
 $('moreBtn').onclick=function(){showMenu($('moreBtn'),[{label:'Выгрузить процессы CSV',fn:exportCsv},{label:'Выгрузить историю CSV',fn:exportHist},{label:'Обновить сейчас',fn:function(){$('fab').click();}},{label:'Вернуть скрытые процессы',fn:function(){if(!S.hidden.length){toast('info','Скрытых нет','Все процессы отображаются');return;}var bk=S.hidden.slice();S.hidden=[];lset('cs_hidden','[]');renderProcs();renderTop();toast('','Скрытые возвращены',bk.length+' процессов',function(){S.hidden=bk;lset('cs_hidden',JSON.stringify(bk));renderProcs();renderTop();});}},'-',{label:'Сбросить оформление',danger:true,fn:function(){$('custReset').click();}}]);};
 $('custBtn').onclick=function(){openDrawer('custDrawer');};
 $('pollBtn').onclick=function(){S.polling=!S.polling;lset('cs_poll',S.polling?'1':'0');$('tgPoll').classList.toggle('on',S.polling);renderChrome();toast('info',S.polling?'Автообновление включено':'Автообновление на паузе',S.polling?'Опрос каждую секунду':'Нажмите «Обновить сейчас» вручную');if(S.polling)poll(true);};
-$('fab').onclick=function(){var f=$('fab');f.classList.add('spin');setTimeout(function(){f.classList.remove('spin');},700);var p=$('ovPanel');if(p){p.classList.add('loading');setTimeout(function(){p.classList.remove('loading');},760);}if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');openPair();return;}poll(true).then(function(){if(S.page==='devices')loadDevices();if(S.page==='statistics')loadStatistics();});};
+$('fab').onclick=function(){var f=$('fab');f.classList.add('spin');setTimeout(function(){f.classList.remove('spin');},700);var p=$('ovPanel');if(p){p.classList.add('loading');setTimeout(function(){p.classList.remove('loading');},760);}if(!S.token){toast('warn','Нет привязки','Сначала привяжите устройство');openPair();return;}poll(true).then(function(){if(S.page==='devices')loadDevices();});};
 $('updBtn').onclick=function(){go('statistics');};
 $('helpBtn').onclick=function(){openPair();};
 $('docBtn').onclick=function(){$('detTitle').textContent='Как подключить';$('detBody').innerHTML='<div class="sec-t">Шаг 1</div><div class="note">Перейдите в раздел <b>«Скачать агент»</b> и нажмите кнопку загрузки — файл придёт с GitHub Release.</div><div class="sec-t">Шаг 2</div><div class="note">Установите агент, он появится в системном трее.</div><div class="sec-t">Шаг 3</div><div class="note">Откройте меню трея → <b>«Получить код»</b>. Введите 6 цифр в панели.</div>';$('detFoot').innerHTML='';var b=document.createElement('button');b.className='btn pri full';b.textContent='Открыть загрузку';b.onclick=function(){closeAll();go('download');};$('detFoot').appendChild(b);openDrawer('detDrawer');};
